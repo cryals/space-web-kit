@@ -1,0 +1,578 @@
+// SPACE-WEB-KIT — Unified SS14 + TGUI Button & ButtonGroup Styles
+// Signature features:
+// - Pixel-crisp 1px thin outline across ALL 6 edges including 45deg SS14 chamfers (two-layer polygon on web;
+//   1:1 `border-shape: polygon(...)` + `border: 1px solid` in S&box Razor Panels).
+// - High-density TGUI proportions (24 / 30 / 38px) and snappy 70ms state transitions.
+// - Redesigned subtle, refined Focus state (crisp SS14 Gold/Cyan 1px rim + tight outer drop-shadow halo;
+//   zero harsh disconnected outline boxes, zero box-shadow: inset).
+// - Seamless SS14 OpenRight / OpenBoth / OpenLeft ButtonGroup joining.
+// - Global `[data-swk-shape='tgui']` switches cleanly to rectilinear 2px TGUI corners if desired.
+
+@keyframes swk-btn-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.swk-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.swk-btn {
+  // Component-scoped CSS variables for zero-duplication two-layer thin chamfer border
+  --_btn-bg: var(--swk-default-bg);
+  --_btn-border: var(--swk-default-border);
+  --_btn-cut: var(--swk-surface-cut-md, 7px);
+  --_btn-cut-in: max(0px, calc(var(--_btn-cut) - 0.6px));
+
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 13px;
+  height: 30px;
+  border: 0;
+  background-color: transparent;
+  color: var(--swk-text-primary);
+  font-family: var(--swk-font-sans);
+  font-size: var(--swk-text-md);
+  font-weight: var(--swk-weight-semibold);
+  letter-spacing: 0.012em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  outline: none;
+  // M3 Expressive split motion: spatial spring (350ms, damping 0.6) on transform, crisp effects (150ms, damping 1.0) on color/filter/opacity
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    filter var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  // Layer 1: Thin 1px outer perimeter polygon (45deg top-right & bottom-left SS14 chamfers)
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-color: var(--_btn-border);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_btn-cut)) 0,
+      100% var(--_btn-cut),
+      100% 100%,
+      var(--_btn-cut) 100%,
+      0 calc(100% - var(--_btn-cut))
+    );
+    transition: background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
+
+  // Layer 2: Inner fill polygon inset by exact 1px -> razor-sharp 1px border on all 6 edges!
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background-color: var(--_btn-bg);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_btn-cut-in)) 0,
+      100% var(--_btn-cut-in),
+      100% 100%,
+      var(--_btn-cut-in) 100%,
+      0 calc(100% - var(--_btn-cut-in))
+    );
+    transition: background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
+
+  // TGUI Rectilinear Mode (when [data-swk-shape='tgui'] or .swk-btn--square)
+  [data-swk-shape='tgui'] &,
+  &.swk-btn--square {
+    --_btn-cut: 0px;
+
+    &::before {
+      clip-path: none;
+      border-radius: var(--swk-control-radius, 2px);
+    }
+
+    &::after {
+      clip-path: none;
+      border-radius: 1px;
+    }
+  }
+
+  // Sizes (TGUI high-density ergonomics)
+  &--small {
+    --_btn-cut: var(--swk-surface-cut-sm, 5px);
+    height: 24px;
+    padding: 0 9px;
+    font-size: var(--swk-text-xs);
+    gap: 5px;
+  }
+
+  &--medium {
+    --_btn-cut: var(--swk-surface-cut-md, 7px);
+    height: 30px;
+    padding: 0 13px;
+    font-size: var(--swk-text-md);
+    gap: 6px;
+  }
+
+  &--large {
+    --_btn-cut: var(--swk-surface-cut-lg, 9px);
+    height: 38px;
+    padding: 0 18px;
+    font-size: var(--swk-text-base);
+    gap: 7px;
+  }
+
+  &--icon-only {
+    padding: 0;
+    width: 30px;
+
+    &.swk-btn--small {
+      width: 24px;
+    }
+
+    &.swk-btn--large {
+      width: 38px;
+    }
+  }
+
+  &--full-width {
+    display: flex;
+    width: 100%;
+  }
+
+  // =========================================================================
+  // Semantic Variants (SS14 Palette + Thin 1px Outline)
+  // =========================================================================
+
+  &--default {
+    --_btn-bg: var(--swk-default-bg);
+    --_btn-border: var(--swk-default-border);
+    color: var(--swk-text-primary);
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-default-hover);
+      --_btn-border: var(--swk-default-border-hover);
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      --_btn-bg: var(--swk-default-active);
+      --_btn-border: var(--swk-default-border);
+      transform: scale(0.955) translateY(1px);
+    }
+  }
+
+  &--primary {
+    --_btn-bg: var(--swk-primary);
+    --_btn-border: var(--swk-primary-border);
+    color: var(--swk-text-on-accent);
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-primary-hover);
+      --_btn-border: var(--swk-primary-top);
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      --_btn-bg: var(--swk-primary-active);
+      --_btn-border: var(--swk-primary-border);
+      transform: scale(0.955) translateY(1px);
+    }
+  }
+
+  &--secondary {
+    --_btn-bg: var(--swk-secondary);
+    --_btn-border: var(--swk-secondary-border);
+    color: var(--swk-text-on-accent);
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-secondary-hover);
+      --_btn-border: var(--swk-secondary-top);
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      --_btn-bg: var(--swk-secondary-active);
+      --_btn-border: var(--swk-secondary-border);
+      transform: scale(0.955) translateY(1px);
+    }
+  }
+
+  &--danger {
+    --_btn-bg: var(--swk-danger);
+    --_btn-border: var(--swk-danger-border);
+    color: var(--swk-text-on-accent);
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-danger-hover);
+      --_btn-border: var(--swk-danger-top);
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      --_btn-bg: var(--swk-danger-active);
+      --_btn-border: var(--swk-danger-border);
+      transform: scale(0.955) translateY(1px);
+    }
+  }
+
+  &--ghost {
+    --_btn-bg: transparent;
+    --_btn-border: transparent;
+    color: var(--swk-text-secondary);
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-ghost-hover);
+      --_btn-border: var(--swk-border-default);
+      color: var(--swk-text-primary);
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      --_btn-bg: var(--swk-ghost-active);
+      --_btn-border: var(--swk-border-strong);
+      color: var(--swk-text-primary);
+    }
+  }
+
+  &--link {
+    --_btn-bg: transparent;
+    --_btn-border: transparent;
+    padding-left: 4px;
+    padding-right: 4px;
+    color: var(--swk-link-text);
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    &:hover:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-hovered {
+      color: var(--swk-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    &:active:not(:disabled):not(.swk-is-disabled):not(.swk-is-loading),
+    &.swk-is-active {
+      color: var(--swk-highlight);
+    }
+  }
+
+  // =========================================================================
+  // Redesigned Focus State (Crisp thin illuminated 1px rim + soft contour halo)
+  // =========================================================================
+  &:focus-visible,
+  &.swk-is-focused {
+    --_btn-border: var(--swk-focus-border);
+    filter: drop-shadow(0 0 3px var(--swk-focus-halo));
+    z-index: 3;
+
+    &.swk-btn--link {
+      filter: none;
+      text-decoration: underline;
+      text-decoration-color: var(--swk-focus-border);
+      text-underline-offset: 4px;
+    }
+  }
+
+  // Selected (SS14 Positive Green toggle with crisp thin border)
+  &.swk-is-selected:not(:disabled):not(.swk-is-disabled) {
+    --_btn-bg: var(--swk-positive);
+    --_btn-border: var(--swk-positive-border);
+    color: var(--swk-text-on-accent);
+
+    &:hover,
+    &.swk-is-hovered {
+      --_btn-bg: var(--swk-positive-hover);
+      --_btn-border: var(--swk-positive-border);
+    }
+  }
+
+  // Disabled
+  &:disabled,
+  &.swk-is-disabled {
+    --_btn-bg: var(--swk-disabled-bg);
+    --_btn-border: var(--swk-disabled-border);
+    color: var(--swk-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.82;
+
+    &.swk-btn--ghost,
+    &.swk-btn--link {
+      --_btn-bg: transparent;
+      --_btn-border: transparent;
+    }
+  }
+
+  // Loading
+  &.swk-is-loading {
+    cursor: progress;
+    opacity: 0.9;
+  }
+}
+
+.swk-btn__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.swk-btn__label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.swk-btn__spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--swk-radius-full);
+  animation: swk-btn-spin 0.65s linear infinite;
+  flex-shrink: 0;
+
+  .swk-btn--small & {
+    width: 11px;
+    height: 11px;
+    border-width: 1.75px;
+  }
+
+  .swk-btn--large & {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// =========================================================================
+// ButtonGroup — Seamless SS14 OpenRight / OpenBoth / OpenLeft + 1px seams
+// =========================================================================
+.swk-btn-group {
+  display: inline-flex;
+  align-items: stretch;
+
+  &--horizontal {
+    flex-direction: row;
+
+    > .swk-btn:not(:first-child) {
+      margin-left: -1px;
+    }
+
+    // Middle buttons: OpenBoth (clean square rectangle)
+    > .swk-btn:not(:first-child):not(:last-child) {
+      &::before,
+      &::after {
+        clip-path: none;
+        border-radius: 0;
+      }
+    }
+
+    // First button: OpenRight (bottom-left chamfer only)
+    > .swk-btn:first-child:not(:last-child) {
+      &::before {
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 100%,
+          var(--_btn-cut) 100%,
+          0 calc(100% - var(--_btn-cut))
+        );
+      }
+
+      &::after {
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 100%,
+          var(--_btn-cut-in) 100%,
+          0 calc(100% - var(--_btn-cut-in))
+        );
+      }
+    }
+
+    // Last button: OpenLeft (top-right chamfer only)
+    > .swk-btn:last-child:not(:first-child) {
+      &::before {
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--_btn-cut)) 0,
+          100% var(--_btn-cut),
+          100% 100%,
+          0 100%
+        );
+      }
+
+      &::after {
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--_btn-cut-in)) 0,
+          100% var(--_btn-cut-in),
+          100% 100%,
+          0 100%
+        );
+      }
+    }
+
+    // TGUI rectilinear shape mode group corners
+    [data-swk-shape='tgui'] & {
+      > .swk-btn:first-child:not(:last-child) {
+        &::before {
+          clip-path: none;
+          border-radius: var(--swk-control-radius, 2px) 0 0 var(--swk-control-radius, 2px);
+        }
+        &::after {
+          clip-path: none;
+          border-radius: 1px 0 0 1px;
+        }
+      }
+
+      > .swk-btn:last-child:not(:first-child) {
+        &::before {
+          clip-path: none;
+          border-radius: 0 var(--swk-control-radius, 2px) var(--swk-control-radius, 2px) 0;
+        }
+        &::after {
+          clip-path: none;
+          border-radius: 0 1px 1px 0;
+        }
+      }
+    }
+
+    > .swk-btn:hover,
+    > .swk-btn:focus-visible,
+    > .swk-btn.swk-is-selected,
+    > .swk-btn.swk-is-focused {
+      z-index: 2;
+    }
+  }
+
+  &--vertical {
+    flex-direction: column;
+
+    > .swk-btn:not(:first-child) {
+      margin-top: -1px;
+    }
+
+    // Middle buttons: clean 90deg square seams
+    > .swk-btn:not(:first-child):not(:last-child) {
+      &::before,
+      &::after {
+        clip-path: none;
+        border-radius: 0;
+      }
+    }
+
+    // Top button: top-right chamfer only (bottom seam completely flat)
+    > .swk-btn:first-child:not(:last-child) {
+      &::before {
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--_btn-cut)) 0,
+          100% var(--_btn-cut),
+          100% 100%,
+          0 100%
+        );
+      }
+
+      &::after {
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--_btn-cut-in)) 0,
+          100% var(--_btn-cut-in),
+          100% 100%,
+          0 100%
+        );
+      }
+    }
+
+    // Bottom button: bottom-left chamfer only (top seam completely flat)
+    > .swk-btn:last-child:not(:first-child) {
+      &::before {
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 100%,
+          var(--_btn-cut) 100%,
+          0 calc(100% - var(--_btn-cut))
+        );
+      }
+
+      &::after {
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 100%,
+          var(--_btn-cut-in) 100%,
+          0 calc(100% - var(--_btn-cut-in))
+        );
+      }
+    }
+
+    // TGUI rectilinear mode vertical corners
+    [data-swk-shape='tgui'] & {
+      > .swk-btn:first-child:not(:last-child) {
+        &::before {
+          clip-path: none;
+          border-radius: var(--swk-control-radius, 2px) var(--swk-control-radius, 2px) 0 0;
+        }
+        &::after {
+          clip-path: none;
+          border-radius: 1px 1px 0 0;
+        }
+      }
+
+      > .swk-btn:last-child:not(:first-child) {
+        &::before {
+          clip-path: none;
+          border-radius: 0 0 var(--swk-control-radius, 2px) var(--swk-control-radius, 2px);
+        }
+        &::after {
+          clip-path: none;
+          border-radius: 0 0 1px 1px;
+        }
+      }
+    }
+
+    > .swk-btn:hover,
+    > .swk-btn:focus-visible,
+    > .swk-btn.swk-is-selected,
+    > .swk-btn.swk-is-focused {
+      z-index: 2;
+    }
+  }
+
+  &--full-width {
+    display: flex;
+    width: 100%;
+
+    > .swk-btn {
+      flex: 1 1 0;
+    }
+  }
+}

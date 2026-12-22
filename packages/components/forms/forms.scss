@@ -1,0 +1,741 @@
+@use '../../design-system/scss/sbox-compat' as sbox;
+
+// Visually hidden accessible input for custom SS14 Checkbox & Radio
+.swk-sr-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.swk-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+
+  &--horizontal {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+
+    .swk-form-label {
+      width: 130px;
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.swk-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--swk-text-secondary);
+}
+
+.swk-form-control-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swk-form-msg {
+  font-size: 11.5px;
+  color: var(--swk-text-muted);
+
+  &--error {
+    color: var(--swk-danger-border);
+  }
+}
+
+// Text Input (SS14 LineEdit + TGUI Input)
+.swk-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-inset);
+  color: var(--swk-text-primary);
+  transition:
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:focus-within {
+    @include sbox.swk-focus-ring;
+  }
+
+  &--small {
+    height: 26px;
+    padding: 0 8px;
+  }
+
+  &--large {
+    height: 38px;
+    padding: 0 12px;
+  }
+
+  &--success {
+    border-color: var(--swk-positive-border);
+  }
+
+  &--danger {
+    border-color: var(--swk-danger-border);
+  }
+
+  &.is-disabled {
+    opacity: 0.6;
+    background-color: var(--swk-disabled-bg);
+  }
+}
+
+.swk-input__icon {
+  color: var(--swk-text-muted);
+}
+
+.swk-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--swk-text-primary);
+  font-size: 13px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--swk-text-muted);
+  }
+}
+
+.swk-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-inset);
+  color: var(--swk-text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+
+  &:focus {
+    @include sbox.swk-focus-ring;
+  }
+
+  &--success {
+    border-color: var(--swk-positive-border);
+  }
+
+  &--danger {
+    border-color: var(--swk-danger-border);
+  }
+}
+
+// Custom SS14 OptionButton / Select (Zero native browser dropdown quirks)
+.swk-select {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+
+  &--small .swk-select__trigger {
+    height: 26px;
+    font-size: 12px;
+  }
+
+  &--large .swk-select__trigger {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  &.is-disabled {
+    opacity: 0.55;
+  }
+}
+
+.swk-select__trigger {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-default-bg);
+  color: var(--swk-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--swk-default-hover);
+    border-color: var(--swk-default-border-hover);
+  }
+
+  &:focus-visible {
+    @include sbox.swk-focus-ring;
+  }
+
+  .swk-select.is-open & {
+    border-color: var(--swk-focus-border);
+    box-shadow: 0 0 0 2px var(--swk-focus-halo);
+  }
+}
+
+.swk-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swk-select__arrow {
+  color: var(--swk-text-secondary);
+  flex-shrink: 0;
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+
+  .swk-select.is-open & {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes swk-select-menu-spatial {
+  from {
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes swk-select-menu-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.swk-select__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 4px;
+  border: 1px solid var(--swk-border-strong);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-elevated);
+  box-shadow: var(--swk-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top center;
+  animation:
+    swk-select-menu-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    swk-select-menu-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+}
+
+.swk-select__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--swk-text-secondary);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--swk-bg-subtle);
+    color: var(--swk-text-primary);
+  }
+
+  &.is-selected {
+    background-color: var(--swk-primary-tint);
+    color: var(--swk-text-primary);
+    font-weight: 600;
+  }
+}
+
+// Authentic SS14 Checkbox (checkbox_unchecked.svg + checkbox_checked.svg: Navy box + Gold sharp check!)
+.swk-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--swk-text-primary);
+  cursor: pointer;
+  user-select: none;
+
+  &.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@keyframes swk-check-pop {
+  from {
+    transform: scale(0.35);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.swk-check__box {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: 2px;
+  background-color: var(--swk-bg-inset);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-check:active:not(.is-disabled) & {
+    transform: scale(0.86);
+  }
+
+  .swk-check:hover:not(.is-disabled) & {
+    border-color: var(--swk-default-border-hover);
+  }
+
+  .swk-check.is-checked & {
+    background-color: var(--swk-primary);
+    border-color: var(--swk-primary-border);
+  }
+
+  .swk-check:focus-within & {
+    @include sbox.swk-focus-ring;
+  }
+}
+
+.swk-check__mark {
+  color: var(--swk-highlight-border);
+  animation: swk-check-pop var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
+// Custom SS14 Geometric Radio (Crisp 2px square-ring + Gold inner core)
+.swk-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--swk-text-primary);
+  cursor: pointer;
+  user-select: none;
+
+  &.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.swk-radio__box {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-radius-full);
+  background-color: var(--swk-bg-inset);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-radio:active:not(.is-disabled) & {
+    transform: scale(0.86);
+  }
+
+  .swk-radio:hover:not(.is-disabled) & {
+    border-color: var(--swk-default-border-hover);
+  }
+
+  .swk-radio.is-checked & {
+    background-color: var(--swk-primary);
+    border-color: var(--swk-primary-border);
+  }
+
+  .swk-radio:focus-within & {
+    @include sbox.swk-focus-ring;
+  }
+}
+
+.swk-radio__pip {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--swk-radius-full);
+  background-color: var(--swk-highlight-border);
+  animation: swk-check-pop var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
+// =========================================================================
+// Authentic SS14 × TGUI Slider (SliderSheetlet.cs + slider_outline/fill/grabber.svg)
+// Full-height 26px chamfered bar with thin 1px outline, solid SS14 fill,
+// angular 45deg chamfered grabber thumb, and centered tabular numeric value!
+// =========================================================================
+.swk-slider-input {
+  --_sl-fill: var(--swk-positive);
+  --_sl-border: var(--swk-default-border);
+  --_sl-cut: var(--swk-surface-cut-sm, 5px);
+  --_sl-cut-in: max(0px, calc(var(--_sl-cut) - 0.6px));
+
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 26px;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+
+  // Outer 1px thin chamfered outline (slider_outline.svg)
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-color: var(--_sl-border);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_sl-cut)) 0,
+      100% var(--_sl-cut),
+      100% 100%,
+      var(--_sl-cut) 100%,
+      0 calc(100% - var(--_sl-cut))
+    );
+    transition: background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
+
+  // Dark inset track background
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background-color: var(--swk-bg-inset);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_sl-cut-in)) 0,
+      100% var(--_sl-cut-in),
+      100% 100%,
+      var(--_sl-cut-in) 100%,
+      0 calc(100% - var(--_sl-cut-in))
+    );
+  }
+
+  // TGUI Sharp mode
+  [data-swk-shape='tgui'] & {
+    --_sl-cut: 0px;
+
+    &::before {
+      clip-path: none;
+      border-radius: var(--swk-control-radius, 2px);
+    }
+
+    &::after {
+      clip-path: none;
+      border-radius: 1px;
+    }
+  }
+
+  // Semantic Fill Variants (SS14 Positive Green default, Navy, Amber, Red)
+  &--positive { --_sl-fill: var(--swk-positive); }
+  &--primary { --_sl-fill: var(--swk-primary); }
+  &--warning { --_sl-fill: var(--swk-warning); }
+  &--danger { --_sl-fill: var(--swk-danger); }
+
+  &:hover:not(.is-disabled) {
+    --_sl-border: var(--swk-default-border-hover);
+  }
+
+  &:focus-visible,
+  &.is-dragging {
+    --_sl-border: var(--swk-focus-border);
+    filter: drop-shadow(0 0 3px var(--swk-focus-halo));
+  }
+
+  &.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.swk-slider-input__inner {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_sl-cut-in)) 0,
+    100% var(--_sl-cut-in),
+    100% 100%,
+    var(--_sl-cut-in) 100%,
+    0 calc(100% - var(--_sl-cut-in))
+  );
+
+  [data-swk-shape='tgui'] & {
+    clip-path: none;
+    border-radius: 1px;
+  }
+}
+
+.swk-slider-input__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--_sl-fill);
+  pointer-events: none;
+}
+
+.swk-slider-input__value {
+  position: relative;
+  z-index: 2;
+  font-family: var(--swk-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--swk-text-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+
+// SS14 Chamfered Angular Grabber Thumb (slider_grabber.svg)
+.swk-slider-input__grabber {
+  --_gr-cut: 4px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 3;
+  pointer-events: none;
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+
+  .swk-slider-input.is-dragging & {
+    transform: scaleY(1.14) scaleX(1.08);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--swk-default-border-hover);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_gr-cut)) 0,
+      100% var(--_gr-cut),
+      100% 100%,
+      var(--_gr-cut) 100%,
+      0 calc(100% - var(--_gr-cut))
+    );
+    transition: background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    background-color: var(--swk-bg-elevated);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 3.4px) 0,
+      100% 3.4px,
+      100% 100%,
+      3.4px 100%,
+      0 calc(100% - 3.4px)
+    );
+  }
+
+  .swk-slider-input:hover:not(.is-disabled) &::before,
+  .swk-slider-input.is-dragging &::before,
+  .swk-slider-input:focus-visible &::before {
+    background-color: var(--swk-focus-border);
+  }
+
+  [data-swk-shape='tgui'] & {
+    width: 10px;
+
+    &::before {
+      clip-path: none;
+      border-radius: 2px;
+    }
+
+    &::after {
+      clip-path: none;
+      border-radius: 1px;
+    }
+  }
+}
+
+// Search
+.swk-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-inset);
+  width: 100%;
+  max-width: 360px;
+
+  &:focus-within {
+    @include sbox.swk-focus-ring;
+  }
+
+  &--large {
+    height: 38px;
+    max-width: 480px;
+
+    .swk-search__input {
+      font-size: 14px;
+    }
+  }
+
+  &--navbar {
+    background-color: transparent;
+    border-color: transparent;
+    border-bottom-color: var(--swk-border-default);
+    border-radius: 0;
+  }
+}
+
+.swk-search__icon {
+  color: var(--swk-text-muted);
+}
+
+.swk-search__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--swk-text-primary);
+  font-size: 13px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--swk-text-muted);
+  }
+}
+
+.swk-search__clear {
+  border: 0;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  color: var(--swk-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--swk-text-primary);
+  }
+}
+
+// Upload
+.swk-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 18px;
+  border: 1px dashed var(--swk-border-strong);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-surface);
+  text-align: center;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+
+  &.is-dragging {
+    border-color: var(--swk-focus-border);
+    background-color: var(--swk-primary-tint);
+    transform: scale(1.015);
+  }
+}
+
+.swk-upload__icon {
+  color: var(--swk-text-muted);
+}
+
+.swk-upload__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--swk-text-primary);
+}
+
+.swk-upload__hint {
+  font-family: var(--swk-font-mono);
+  font-size: 11px;
+  color: var(--swk-text-muted);
+}
+
+.swk-upload__list {
+  margin: 6px 0 0;
+  padding: 8px 0 0;
+  list-style: none;
+  width: 100%;
+  max-width: 380px;
+  border-top: 1px solid var(--swk-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--swk-text-secondary);
+
+    code {
+      font-family: var(--swk-font-mono);
+      font-size: 11px;
+      color: var(--swk-text-muted);
+    }
+  }
+}

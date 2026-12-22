@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-label="SPACE-WEB-KIT - Universal UI Kit">
+  <defs>
+    <pattern id="swk-grid-dark" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#40495d" stroke-width="0.6" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="swk-grid-fade-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="swk-mask-dark">
+      <rect x="260" y="0" width="272" height="240" fill="url(#swk-grid-fade-dark)"/>
+    </mask>
+    <clipPath id="swk-left-clip">
+      <polygon points="0,0 516,0 532,16 532,240 16,240 0,224"/>
+    </clipPath>
+  </defs>
+
+  <!-- Left SS14 Chamfered Primary Panel -->
+  <polygon points="0,0 516,0 532,16 532,240 16,240 0,224" fill="#171b24"/>
+  <rect x="0" y="0" width="532" height="240" fill="url(#swk-grid-dark)" mask="url(#swk-mask-dark)" clip-path="url(#swk-left-clip)"/>
+  <polygon points="0.5,0.5 515.8,0.5 531.5,16.2 531.5,239.5 16.2,239.5 0.5,223.8" fill="none" stroke="#2f3647" stroke-width="1"/>
+
+  <!-- SWK Emblem + Eyebrow Chip -->
+  <polygon points="34,26 78,26 84,32 84,54 40,54 34,48" fill="#464966" stroke="#8a90bc" stroke-width="1"/>
+  <text x="59" y="44" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" letter-spacing="0.8" fill="#ffffff">SWK</text>
+
+  <polygon points="94,26 322,26 328,32 328,54 100,54 94,48" fill="#1e232f" stroke="#40495d" stroke-width="1"/>
+  <text x="211" y="43.5" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.9" fill="#d6be96">SS14 · TGUI · M3 EXPRESSIVE</text>
+
+  <!-- Display Title & Subtitle -->
+  <text x="34" y="122" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="45" font-weight="700" letter-spacing="-1.1" fill="#eceff4">SPACE-WEB-KIT</text>
+  <text x="36" y="154" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#aeb6c8">Универсальный UI Kit · 81 компонент · S&amp;box Ready</text>
+
+  <!-- Bottom Chamfered Feature Chips -->
+  <polygon points="34,182 158,182 164,188 164,210 40,210 34,204" fill="#464966" stroke="#8a90bc" stroke-width="1"/>
+  <text x="99" y="200" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#ffffff">81 Components</text>
+
+  <polygon points="174,182 298,182 304,188 304,210 180,210 174,204" fill="#367a44" stroke="#5fb56f" stroke-width="1"/>
+  <text x="239" y="200" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#ffffff">M3 Expressive</text>
+
+  <polygon points="314,182 436,182 442,188 442,210 320,210 314,204" fill="#1e232f" stroke="#5c667d" stroke-width="1"/>
+  <text x="378" y="200" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#d6be96">S&amp;box Razor</text>
+
+  <!-- Right SS14 Bento Showcase Frame -->
+  <polygon points="544,0 884,0 900,16 900,240 560,240 544,224" fill="#12151d"/>
+  <polygon points="544.5,0.5 883.8,0.5 899.5,16.2 899.5,239.5 560.2,239.5 544.5,223.8" fill="none" stroke="#2f3647" stroke-width="1"/>
+
+  <!-- Tile 1: SS14 Joined ButtonGroup + Chamfered Slider -->
+  <polygon points="560,16 874,16 884,26 884,112 570,112 560,102" fill="#171b24" stroke="#2f3647" stroke-width="1"/>
+  <text x="574" y="34" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#838da4">CONSOLE CONTROLS</text>
+  <circle cx="826" cy="30.5" r="3" fill="#5fb56f"/>
+  <text x="834" y="34" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#5fb56f">ONLINE</text>
+
+  <!-- Joined SS14 Chamfered ButtonGroup (OpenLeft / Middle / OpenRight) -->
+  <polygon points="574,44 669,44 669,70 580,70 574,64" fill="#252b39" stroke="#40495d" stroke-width="1"/>
+  <text x="622" y="60.5" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#eceff4">Open</text>
+
+  <rect x="669" y="44" width="104" height="26" fill="#367a44" stroke="#5fb56f" stroke-width="1"/>
+  <text x="721" y="60.5" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Cycle</text>
+
+  <polygon points="773,44 864,44 870,50 870,70 773,70" fill="#ad282c" stroke="#e35c60" stroke-width="1"/>
+  <text x="821" y="60.5" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Bolt</text>
+
+  <!-- Authentic SS14 Green Chamfered Slider -->
+  <polygon points="574,80 865,80 870,85 870,101 579,101 574,96" fill="#0c0e13" stroke="#40495d" stroke-width="1"/>
+  <polygon points="575,81 786,81 786,100 579.5,100 575,95.5" fill="#367a44"/>
+  <polygon points="780,80 790,80 793,83 793,101 783,101 780,98" fill="#252b39" stroke="#8a90bc" stroke-width="1"/>
+  <text x="722" y="94" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#ffffff">72%</text>
+
+  <!-- Tile 2: M3 Expressive Analytical Spring Curve -->
+  <polygon points="560,122 758,122 768,132 768,224 570,224 560,214" fill="#171b24" stroke="#2f3647" stroke-width="1"/>
+  <text x="574" y="140" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.6" fill="#838da4">M3 EXPRESSIVE</text>
+  <rect x="712" y="129" width="44" height="16" rx="2" fill="#2c2f44" stroke="#696e99" stroke-width="0.8"/>
+  <text x="734" y="140" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#d6be96">+9.5%</text>
+
+  <!-- Mini Spring Plot -->
+  <rect x="574" y="149" width="180" height="52" rx="2" fill="#0c0e13" stroke="#252b39" stroke-width="1"/>
+  <line x1="582" y1="163" x2="746" y2="163" stroke="#bfa273" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
+  <!-- M3 Standard curve (dashed) -->
+  <path d="M 582,194 C 606,193 616,164 646,163 C 676,162.5 712,163 746,163" fill="none" stroke="#5c667d" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+  <!-- M3 Expressive spatial-fast curve (gold overshoot!) -->
+  <path d="M 582,194 C 602,193 616,154 640,156.5 C 660,158.5 676,164.5 696,163.2 C 714,162.6 730,163 746,163" fill="none" stroke="#d6be96" stroke-width="2" stroke-linecap="round"/>
+  <text x="574" y="214" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9" fill="#838da4">ζ=0.6 · k=800 · 350ms</text>
+
+  <!-- Tile 3: SS14 Palette & Geometry Swatches -->
+  <polygon points="778,122 874,122 884,132 884,224 788,224 778,214" fill="#171b24" stroke="#2f3647" stroke-width="1"/>
+  <text x="790" y="140" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.6" fill="#838da4">PALETTE</text>
+
+  <rect x="790" y="150" width="18" height="18" rx="2" fill="#464966" stroke="#8a90bc" stroke-width="0.8"/>
+  <rect x="812" y="150" width="18" height="18" rx="2" fill="#386073" stroke="#66a3bf" stroke-width="0.8"/>
+  <rect x="834" y="150" width="18" height="18" rx="2" fill="#367a44" stroke="#5fb56f" stroke-width="0.8"/>
+  <rect x="856" y="150" width="18" height="18" rx="2" fill="#bfa273" stroke="#d6be96" stroke-width="0.8"/>
+
+  <rect x="790" y="173" width="18" height="18" rx="2" fill="#ad282c" stroke="#e35c60" stroke-width="0.8"/>
+  <rect x="812" y="173" width="18" height="18" rx="2" fill="#b07f2b" stroke="#e3ba64" stroke-width="0.8"/>
+  <rect x="834" y="173" width="18" height="18" rx="2" fill="#252b39" stroke="#5c667d" stroke-width="0.8"/>
+  <rect x="856" y="173" width="18" height="18" rx="2" fill="#eceff4" stroke="#aeb6c8" stroke-width="0.8"/>
+
+  <text x="832" y="214" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#aeb6c8">45° CHAMFER</text>
+</svg>

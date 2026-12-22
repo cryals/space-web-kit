@@ -1,0 +1,184 @@
+@use '../../design-system/scss/sbox-compat' as sbox;
+
+.swk-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: transparent;
+  color: var(--swk-text-secondary);
+  cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-icon {
+    transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+  }
+
+  &:hover:not(:disabled) .swk-icon {
+    transform: rotate(90deg);
+  }
+
+  &--small {
+    width: 22px;
+    height: 22px;
+  }
+
+  &--medium {
+    width: 28px;
+    height: 28px;
+  }
+
+  &--large {
+    width: 34px;
+    height: 34px;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--swk-danger-tint);
+    border-color: var(--swk-danger-border);
+    color: var(--swk-text-primary);
+  }
+
+  &:active:not(:disabled) {
+    background-color: var(--swk-danger);
+    color: var(--swk-text-on-accent);
+    transform: scale(0.88);
+  }
+
+  &:focus-visible {
+    @include sbox.swk-focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.swk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &--default {
+    color: var(--swk-link-text);
+
+    &:hover {
+      color: var(--swk-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &--muted {
+    color: var(--swk-text-muted);
+
+    &:hover {
+      color: var(--swk-text-primary);
+    }
+  }
+
+  &--heading {
+    color: var(--swk-text-primary);
+    font-weight: var(--swk-weight-semibold);
+
+    &:hover {
+      color: var(--swk-link-text);
+    }
+  }
+
+  &--text {
+    color: var(--swk-text-secondary);
+
+    &:hover {
+      color: var(--swk-text-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &--reset {
+    color: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-decoration-color: var(--swk-focus-border);
+    text-underline-offset: 4px;
+  }
+}
+
+.swk-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes swk-m3-toggle-spatial {
+  from {
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes swk-m3-toggle-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.swk-toggle__content {
+  padding: 12px 14px;
+  border: 1px solid var(--swk-border-default);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-surface);
+  animation:
+    swk-m3-toggle-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    swk-m3-toggle-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+}
+
+.swk-totop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--swk-default-border);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-default-bg);
+  color: var(--swk-text-primary);
+  font-size: var(--swk-text-sm);
+  font-weight: var(--swk-weight-semibold);
+  cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:hover {
+    background-color: var(--swk-default-hover);
+    border-color: var(--swk-default-border-hover);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.94) translateY(0);
+  }
+
+  &:focus-visible {
+    @include sbox.swk-focus-ring;
+  }
+}
