@@ -21,6 +21,7 @@ export interface CatalogItem {
   status: ComponentStatus;
   uikitUrl: string;
   summary: string;
+  summaryEn: string;
 }
 
 export interface PropSpec {

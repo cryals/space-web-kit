@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { SwkIcon, useNavigationDirection, useSlidingIndicator } from '@swk/components';
+import { useLocale } from '../i18n';
 
 export interface CodeTab {
   id: string;
@@ -14,6 +15,7 @@ interface CodeBlockProps {
 }
 
 export function CodeBlock({ code, tabs, language = 'tsx' }: CodeBlockProps) {
+  const { tr } = useLocale();
   const [activeTabId, setActiveTabId] = useState(tabs?.[0]?.id ?? 'default');
   const [copied, setCopied] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -92,7 +94,7 @@ export function CodeBlock({ code, tabs, language = 'tsx' }: CodeBlockProps) {
           <span key={copied ? 'check' : 'copy'} className="docs-code__copy-icon">
             <SwkIcon name={copied ? 'check' : 'content_copy'} size={14} />
           </span>
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span>{copied ? tr('Скопировано', 'Copied') : tr('Копировать', 'Copy')}</span>
         </button>
       </div>
       <pre

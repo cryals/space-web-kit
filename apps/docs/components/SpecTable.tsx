@@ -1,4 +1,5 @@
 import type { ComponentSpec } from '@swk/design-system';
+import { useLocale } from '../i18n';
 import { CodeBlock } from './CodeBlock';
 
 interface SpecTableProps {
@@ -6,19 +7,21 @@ interface SpecTableProps {
 }
 
 export function SpecTable({ spec }: SpecTableProps) {
+  const { tr } = useLocale();
+
   return (
     <div className="docs-spec">
       <section className="docs-section">
-        <h2 className="docs-h2">API: Properties</h2>
+        <h2 className="docs-h2">{tr('API: Свойства', 'API: Properties')}</h2>
         <div className="docs-table-wrap">
           <table className="docs-table">
             <thead>
               <tr>
-                <th>Property</th>
-                <th>Type</th>
-                <th>Default</th>
-                <th>S&amp;box Param</th>
-                <th>Description</th>
+                <th>{tr('Свойство', 'Property')}</th>
+                <th>{tr('Тип', 'Type')}</th>
+                <th>{tr('По умолчанию', 'Default')}</th>
+                <th>{tr('Параметр S&box', 'S&box Param')}</th>
+                <th>{tr('Описание', 'Description')}</th>
               </tr>
             </thead>
             <tbody>
@@ -34,7 +37,7 @@ export function SpecTable({ spec }: SpecTableProps) {
                     <code className="docs-inline-code">{prop.defaultValue}</code>
                   </td>
                   <td>
-                    <code className="docs-inline-code">{prop.sboxParamType ?? '—'}</code>
+                    <code className="docs-inline-code">{prop.sboxParamType ?? '-'}</code>
                   </td>
                   <td>{prop.description}</td>
                 </tr>
@@ -46,14 +49,14 @@ export function SpecTable({ spec }: SpecTableProps) {
 
       <div className="docs-two-col">
         <section className="docs-section">
-          <h2 className="docs-h2">Events</h2>
+          <h2 className="docs-h2">{tr('События', 'Events')}</h2>
           <div className="docs-table-wrap">
             <table className="docs-table">
               <thead>
                 <tr>
-                  <th>Event</th>
-                  <th>Payload</th>
-                  <th>S&amp;box Callback</th>
+                  <th>{tr('Событие', 'Event')}</th>
+                  <th>{tr('Аргументы', 'Payload')}</th>
+                  <th>{tr('Колбэк S&box', 'S&box Callback')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -66,7 +69,7 @@ export function SpecTable({ spec }: SpecTableProps) {
                       <code className="docs-type-code">{ev.payload}</code>
                     </td>
                     <td>
-                      <code className="docs-inline-code">{ev.sboxCallback ?? '—'}</code>
+                      <code className="docs-inline-code">{ev.sboxCallback ?? '-'}</code>
                     </td>
                   </tr>
                 ))}
@@ -76,16 +79,16 @@ export function SpecTable({ spec }: SpecTableProps) {
         </section>
 
         <section className="docs-section">
-          <h2 className="docs-h2">Sizes</h2>
+          <h2 className="docs-h2">{tr('Размеры', 'Sizes')}</h2>
           <div className="docs-table-wrap">
             <table className="docs-table">
               <thead>
                 <tr>
-                  <th>Size</th>
-                  <th>Height</th>
-                  <th>Padding X</th>
-                  <th>Font</th>
-                  <th>Icon</th>
+                  <th>{tr('Размер', 'Size')}</th>
+                  <th>{tr('Высота', 'Height')}</th>
+                  <th>{tr('Отступ X', 'Padding X')}</th>
+                  <th>{tr('Шрифт', 'Font')}</th>
+                  <th>{tr('Иконка', 'Icon')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -108,14 +111,14 @@ export function SpecTable({ spec }: SpecTableProps) {
 
       <div className="docs-two-col">
         <section className="docs-section">
-          <h2 className="docs-h2">States</h2>
+          <h2 className="docs-h2">{tr('Состояния', 'States')}</h2>
           <div className="docs-table-wrap">
             <table className="docs-table">
               <thead>
                 <tr>
-                  <th>State</th>
-                  <th>CSS Hook</th>
-                  <th>Description</th>
+                  <th>{tr('Состояние', 'State')}</th>
+                  <th>{tr('CSS-хук', 'CSS Hook')}</th>
+                  <th>{tr('Описание', 'Description')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,14 +139,14 @@ export function SpecTable({ spec }: SpecTableProps) {
         </section>
 
         <section className="docs-section">
-          <h2 className="docs-h2">Variants</h2>
+          <h2 className="docs-h2">{tr('Варианты', 'Variants')}</h2>
           <div className="docs-table-wrap">
             <table className="docs-table">
               <thead>
                 <tr>
-                  <th>Variant</th>
-                  <th>Intent</th>
-                  <th>Description</th>
+                  <th>{tr('Вариант', 'Variant')}</th>
+                  <th>{tr('Назначение', 'Intent')}</th>
+                  <th>{tr('Описание', 'Description')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,10 +166,12 @@ export function SpecTable({ spec }: SpecTableProps) {
       </div>
 
       <section className="docs-section">
-        <h2 className="docs-h2">Layout Rules &amp; Design Tokens</h2>
+        <h2 className="docs-h2">
+          {tr('Правила раскладки и дизайн-токены', 'Layout Rules & Design Tokens')}
+        </h2>
         <div className="docs-two-col">
           <div className="docs-panel">
-            <h3 className="docs-h3">Layout Rules</h3>
+            <h3 className="docs-h3">{tr('Правила раскладки', 'Layout Rules')}</h3>
             <ul className="docs-list">
               {spec.layoutRules.map((rule, idx) => (
                 <li key={idx}>{rule}</li>
@@ -177,8 +182,8 @@ export function SpecTable({ spec }: SpecTableProps) {
             <table className="docs-table">
               <thead>
                 <tr>
-                  <th>Design Token</th>
-                  <th>Purpose</th>
+                  <th>{tr('Дизайн-токен', 'Design Token')}</th>
+                  <th>{tr('Назначение', 'Purpose')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -198,26 +203,35 @@ export function SpecTable({ spec }: SpecTableProps) {
 
       <section className="docs-section">
         <div className="docs-section-head">
-          <h2 className="docs-h2">Layer C: Future S&amp;box Razor Panel Specification</h2>
-          <span className="docs-pill docs-pill--info">Blueprint Only · Not Implemented Yet</span>
+          <h2 className="docs-h2">
+            {tr(
+              'Слой C: Спецификация S&box Razor Panel',
+              'Layer C: Future S&box Razor Panel Specification'
+            )}
+          </h2>
+          <span className="docs-pill docs-pill--info">
+            {tr('Спецификация · Blueprint', 'Blueprint Only · Not Implemented Yet')}
+          </span>
         </div>
         <div className="docs-sbox-meta">
           <div className="docs-kv">
-            <span>Razor Component</span>
+            <span>{tr('Razor-компонент', 'Razor Component')}</span>
             <code>{spec.sbox.razorClassName}.razor</code>
           </div>
           <div className="docs-kv">
-            <span>Stylesheet</span>
+            <span>{tr('Файл стилей', 'Stylesheet')}</span>
             <code>{spec.sbox.stylesheetFile}</code>
           </div>
           <div className="docs-kv">
-            <span>Base Class</span>
+            <span>{tr('Базовый класс', 'Base Class')}</span>
             <code>{spec.sbox.basePanel}</code>
           </div>
         </div>
         <div className="docs-two-col">
           <div className="docs-panel">
-            <h3 className="docs-h3">Layout &amp; Styling Portability</h3>
+            <h3 className="docs-h3">
+              {tr('Переносимость раскладки и стилей', 'Layout & Styling Portability')}
+            </h3>
             <ul className="docs-list">
               {[...spec.sbox.layoutNotes, ...spec.sbox.stylingNotes].map((note, idx) => (
                 <li key={idx}>{note}</li>
@@ -225,7 +239,7 @@ export function SpecTable({ spec }: SpecTableProps) {
             </ul>
           </div>
           <div className="docs-panel">
-            <h3 className="docs-h3">Runtime Compatibility</h3>
+            <h3 className="docs-h3">{tr('Совместимость рантайма', 'Runtime Compatibility')}</h3>
             <ul className="docs-list">
               {spec.sbox.compatibilityNotes.map((note, idx) => (
                 <li key={idx}>{note}</li>
@@ -234,7 +248,10 @@ export function SpecTable({ spec }: SpecTableProps) {
           </div>
         </div>
         <div className="docs-spacer-sm" />
-        <CodeBlock code={spec.sbox.pseudocodeRazor} language="razor (S&box blueprint)" />
+        <CodeBlock
+          code={spec.sbox.pseudocodeRazor}
+          language={tr('razor (шаблон S&box)', 'razor (S&box blueprint)')}
+        />
       </section>
     </div>
   );

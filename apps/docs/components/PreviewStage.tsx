@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getMotionExitMs } from '@swk/design-system';
 import { getActiveMotionScheme, SwkIcon } from '@swk/components';
+import { useLocale } from '../i18n';
 import { CodeBlock, type CodeTab } from './CodeBlock';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
@@ -25,27 +26,6 @@ const VIEWPORT_WIDTH_MAP: Record<ViewportPreset, string> = {
   '390': '390px',
 };
 
-const MODE_OPTIONS: readonly SegmentedOption<'preview' | 'code'>[] = [
-  {
-    id: 'preview',
-    label: (
-      <>
-        <SwkIcon name="visibility" size={14} />
-        <span>Preview</span>
-      </>
-    ),
-  },
-  {
-    id: 'code',
-    label: (
-      <>
-        <SwkIcon name="code" size={14} />
-        <span>Code</span>
-      </>
-    ),
-  },
-];
-
 export function PreviewStage({
   title,
   description,
@@ -57,11 +37,36 @@ export function PreviewStage({
   footer,
   defaultMode = 'preview',
 }: PreviewStageProps) {
+  const { tr } = useLocale();
   const [mode, setMode] = useState<'preview' | 'code'>(defaultMode);
   const [displayedMode, setDisplayedMode] = useState<'preview' | 'code'>(defaultMode);
   const [switchPhase, setSwitchPhase] = useState<'idle' | 'exiting' | 'entering'>('idle');
   const [switchDir, setSwitchDir] = useState<'to-code' | 'to-preview'>('to-code');
   const [shellHeight, setShellHeight] = useState<number | undefined>(undefined);
+
+  const modeOptions = useMemo<readonly SegmentedOption<'preview' | 'code'>[]>(
+    () => [
+      {
+        id: 'preview',
+        label: (
+          <>
+            <SwkIcon name="visibility" size={14} />
+            <span>{tr('Превью', 'Preview')}</span>
+          </>
+        ),
+      },
+      {
+        id: 'code',
+        label: (
+          <>
+            <SwkIcon name="code" size={14} />
+            <span>{tr('Код', 'Code')}</span>
+          </>
+        ),
+      },
+    ],
+    [tr]
+  );
 
   const shellRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -160,10 +165,10 @@ export function PreviewStage({
         </div>
         {hasCode && (
           <SegmentedControl
-            options={MODE_OPTIONS}
+            options={modeOptions}
             value={mode}
             onChange={handleModeChange}
-            ariaLabel="Preview or code view"
+            ariaLabel={tr('Переключение превью и кода', 'Preview or code view')}
           />
         )}
       </div>
@@ -196,7 +201,9 @@ export function PreviewStage({
                   style={{ maxWidth: VIEWPORT_WIDTH_MAP[viewport] }}
                 >
                   {viewport !== 'full' && (
-                    <div className="docs-stage__viewport-tag">{viewport}px viewport</div>
+                    <div className="docs-stage__viewport-tag">
+                      {tr(`Ширина ${viewport}px`, `${viewport}px viewport`)}
+                    </div>
                   )}
                   {children}
                 </div>

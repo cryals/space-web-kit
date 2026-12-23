@@ -1,21 +1,33 @@
+import type { SwkLocale } from '../tokens/locale';
 import type { CatalogItem, ComponentCategoryId } from './types';
 
 export interface ComponentCategoryMeta {
   id: ComponentCategoryId;
   label: string;
+  labelRu: string;
 }
 
 export const COMPONENT_CATEGORIES: readonly ComponentCategoryMeta[] = [
-  { id: 'actions', label: 'Actions' },
-  { id: 'forms', label: 'Forms & Input' },
-  { id: 'navigation', label: 'Navigation' },
-  { id: 'layout', label: 'Layout & Containers' },
-  { id: 'data-display', label: 'Data Display & Typography' },
-  { id: 'feedback', label: 'Feedback & Status' },
-  { id: 'overlays', label: 'Overlays & Popups' },
-  { id: 'media', label: 'Media & Graphics' },
-  { id: 'utilities', label: 'Utilities & Motion' },
+  { id: 'actions', label: 'Actions', labelRu: 'Действия' },
+  { id: 'forms', label: 'Forms & Input', labelRu: 'Формы и ввод' },
+  { id: 'navigation', label: 'Navigation', labelRu: 'Навигация' },
+  { id: 'layout', label: 'Layout & Containers', labelRu: 'Сетка и контейнеры' },
+  { id: 'data-display', label: 'Data Display & Typography', labelRu: 'Данные и типографика' },
+  { id: 'feedback', label: 'Feedback & Status', labelRu: 'Фидбек и статусы' },
+  { id: 'overlays', label: 'Overlays & Popups', labelRu: 'Оверлеи и меню' },
+  { id: 'media', label: 'Media & Graphics', labelRu: 'Медиа и графика' },
+  { id: 'utilities', label: 'Utilities & Motion', labelRu: 'Утилиты и анимации' },
 ] as const;
+
+export function getCategoryLabel(id: ComponentCategoryId, locale: SwkLocale): string {
+  const category = COMPONENT_CATEGORIES.find((item) => item.id === id);
+  if (!category) return id;
+  return locale === 'ru' ? category.labelRu : category.label;
+}
+
+export function getCatalogSummary(item: CatalogItem, locale: SwkLocale): string {
+  return locale === 'ru' ? item.summary : item.summaryEn;
+}
 
 export const COMPONENT_CATALOG: readonly CatalogItem[] = [
   // Actions
@@ -26,6 +38,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/button',
     summary: 'Интерактивная кнопка действий, состояний, иконок и сцепленных групп.',
+    summaryEn: 'Interactive action button with states, icons, and joined groups.',
   },
   {
     id: 'close',
@@ -34,6 +47,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/close',
     summary: 'Компактная кнопка закрытия для окон, алертов и модальных панелей.',
+    summaryEn: 'Compact close button for windows, alerts, and modal panels.',
   },
   {
     id: 'link',
@@ -42,6 +56,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/link',
     summary: 'Стилизованные текстовые ссылки и переходы.',
+    summaryEn: 'Styled text links and navigation anchors.',
   },
   {
     id: 'toggle',
@@ -50,6 +65,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/toggle',
     summary: 'Переключение видимости, классов и состояний целевых панелей.',
+    summaryEn: 'Toggles visibility, classes, and states of target panels.',
   },
   {
     id: 'totop',
@@ -58,6 +74,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/totop',
     summary: 'Кнопка быстрого возврата в начало прокручиваемой области.',
+    summaryEn: 'Quick scroll-to-top control for scrollable containers.',
   },
 
   // Forms & Input
@@ -68,6 +85,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/form',
     summary: 'Поля ввода, селекты, чекбоксы, радиокнопки и раскладка форм.',
+    summaryEn: 'Inputs, selects, checkboxes, radios, sliders, and form layouts.',
   },
   {
     id: 'search',
@@ -76,6 +94,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/search',
     summary: 'Поле поиска с иконкой и очисткой запроса.',
+    summaryEn: 'Search input with icon and quick clear action.',
   },
   {
     id: 'upload',
@@ -84,6 +103,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/upload',
     summary: 'Зона выбора и загрузки файлов.',
+    summaryEn: 'File picker and drag-and-drop upload zone.',
   },
 
   // Navigation
@@ -94,6 +114,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/breadcrumb',
     summary: 'Навигационная цепочка текущего пути.',
+    summaryEn: 'Hierarchical navigation trail showing the current path.',
   },
   {
     id: 'dotnav',
@@ -102,6 +123,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/dotnav',
     summary: 'Точечная навигация по слайдам и страницам.',
+    summaryEn: 'Dot indicator navigation for slides and pages.',
   },
   {
     id: 'dropnav',
@@ -110,6 +132,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/dropnav',
     summary: 'Навигационная панель с выпадающими контейнерами.',
+    summaryEn: 'Navigation bar with dropdown panels and submenus.',
   },
   {
     id: 'iconnav',
@@ -118,6 +141,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/iconnav',
     summary: 'Панель навигации из иконочных действий.',
+    summaryEn: 'Compact toolbar navigation built from icon actions.',
   },
   {
     id: 'nav',
@@ -126,6 +150,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/nav',
     summary: 'Вертикальные навигационные списки и вложенные меню.',
+    summaryEn: 'Vertical navigation lists with collapsible nested menus.',
   },
   {
     id: 'navbar',
@@ -134,6 +159,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/navbar',
     summary: 'Верхняя навигационная панель приложения.',
+    summaryEn: 'Top-level application navigation bar.',
   },
   {
     id: 'pagination',
@@ -142,6 +168,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/pagination',
     summary: 'Постраничная навигация списков и таблиц.',
+    summaryEn: 'Page-by-page navigation for lists and tables.',
   },
   {
     id: 'slidenav',
@@ -150,6 +177,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/slidenav',
     summary: 'Стрелки переключения для слайдеров и галерей.',
+    summaryEn: 'Previous and next arrows for sliders and galleries.',
   },
   {
     id: 'subnav',
@@ -158,6 +186,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/subnav',
     summary: 'Компактная вторичная навигация (пилюли, разделители).',
+    summaryEn: 'Compact secondary navigation with pills or dividers.',
   },
   {
     id: 'switcher',
@@ -166,6 +195,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/switcher',
     summary: 'Динамическое переключение панелей контента.',
+    summaryEn: 'Dynamic switching between content panels.',
   },
   {
     id: 'tab',
@@ -174,6 +204,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/tab',
     summary: 'Вкладки переключения разделов интерфейса.',
+    summaryEn: 'Tabbed navigation for switching interface sections.',
   },
   {
     id: 'thumbnav',
@@ -182,6 +213,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/thumbnav',
     summary: 'Навигация на основе миниатюр.',
+    summaryEn: 'Thumbnail-based preview navigation.',
   },
 
   // Layout & Containers
@@ -192,6 +224,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/align',
     summary: 'Выравнивание элементов относительно потока контента.',
+    summaryEn: 'Aligns elements horizontally within the content flow.',
   },
   {
     id: 'card',
@@ -200,6 +233,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/card',
     summary: 'Контейнер-панель с заголовком, телом и футером.',
+    summaryEn: 'Structured panel container with header, body, and footer.',
   },
   {
     id: 'column',
@@ -208,6 +242,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/column',
     summary: 'Многоколоночная раскладка контента.',
+    summaryEn: 'Multi-column text and content flow layout.',
   },
   {
     id: 'container',
@@ -216,6 +251,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/container',
     summary: 'Центрированный контейнер с адаптивной максимальной шириной.',
+    summaryEn: 'Centered layout container with responsive max-width constraints.',
   },
   {
     id: 'divider',
@@ -224,6 +260,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/divider',
     summary: 'Горизонтальные и вертикальные разделители блоков.',
+    summaryEn: 'Horizontal and vertical section dividers.',
   },
   {
     id: 'flex',
@@ -232,6 +269,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/flex',
     summary: 'Базовая Flexbox-компоновка (основной движок S&box Yoga).',
+    summaryEn: 'Core Flexbox layout utilities mapped 1:1 to S&box Yoga.',
   },
   {
     id: 'grid',
@@ -240,6 +278,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/grid',
     summary: 'Адаптивная модульная сетка с контролируемыми отступами.',
+    summaryEn: 'Responsive modular grid with controlled gutters and seams.',
   },
   {
     id: 'height',
@@ -248,6 +287,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/height',
     summary: 'Управление высотой панелей и выравнивание по высоте.',
+    summaryEn: 'Panel height presets and equal-height alignment.',
   },
   {
     id: 'margin',
@@ -256,6 +296,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/margin',
     summary: 'Утилиты внешних отступов по токен-шкале.',
+    summaryEn: 'Token-driven outer margin spacing utilities.',
   },
   {
     id: 'padding',
@@ -264,6 +305,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/padding',
     summary: 'Утилиты внутренних отступов по токен-шкале.',
+    summaryEn: 'Token-driven inner padding spacing utilities.',
   },
   {
     id: 'position',
@@ -272,6 +314,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/position',
     summary: 'Позиционирование элементов по углам и осям контейнера.',
+    summaryEn: 'Anchors elements to container corners, edges, or center.',
   },
   {
     id: 'section',
@@ -280,6 +323,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/section',
     summary: 'Структурные секции страницы и панелей.',
+    summaryEn: 'Structural page and panel sections with surface variants.',
   },
   {
     id: 'sticky',
@@ -288,6 +332,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/sticky',
     summary: 'Закрепление панелей при прокрутке.',
+    summaryEn: 'Pins panels and toolbars during scrolling.',
   },
   {
     id: 'tile',
@@ -296,6 +341,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/tile',
     summary: 'Плиточные блоки для сеточных композиций.',
+    summaryEn: 'Tiled surface blocks for grid compositions.',
   },
   {
     id: 'width',
@@ -304,6 +350,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/width',
     summary: 'Долевые и фиксированные модификаторы ширины.',
+    summaryEn: 'Fractional and flexible width modifiers.',
   },
 
   // Data Display & Typography
@@ -314,6 +361,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/accordion',
     summary: 'Сворачиваемые секции контента.',
+    summaryEn: 'Collapsible content sections with single or multiple expansion.',
   },
   {
     id: 'article',
@@ -322,6 +370,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/article',
     summary: 'Структурированный текстовый документ и метаданные.',
+    summaryEn: 'Structured long-form document layout with metadata and lead.',
   },
   {
     id: 'badge',
@@ -330,6 +379,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/badge',
     summary: 'Компактные числовые счётчики и индикаторы.',
+    summaryEn: 'Compact numeric counters and status indicators.',
   },
   {
     id: 'base',
@@ -338,6 +388,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/base',
     summary: 'Базовые типографические правила и стандартизация элементов.',
+    summaryEn: 'Baseline typographic rules and standardized HTML elements.',
   },
   {
     id: 'comment',
@@ -346,6 +397,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/comment',
     summary: 'Блок сообщения с аватаром, автором и веткой ответов.',
+    summaryEn: 'Message block with avatar, author metadata, and nested replies.',
   },
   {
     id: 'countdown',
@@ -354,6 +406,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/countdown',
     summary: 'Таймер обратного отсчёта с табличными цифрами.',
+    summaryEn: 'Countdown timer rendered with tabular numerals.',
   },
   {
     id: 'description-list',
@@ -362,6 +415,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/description-list',
     summary: 'Пары ключ-значение для телеметрии и спецификаций.',
+    summaryEn: 'Key-value term lists for telemetry and technical specs.',
   },
   {
     id: 'filter',
@@ -370,6 +424,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/filter',
     summary: 'Фильтрация и сортировка наборов элементов.',
+    summaryEn: 'Category filtering and sorting for item collections.',
   },
   {
     id: 'heading',
@@ -378,6 +433,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/heading',
     summary: 'Иерархия заголовков с разделителями и маркерами.',
+    summaryEn: 'Heading hierarchy with dividers, lines, and bullet modifiers.',
   },
   {
     id: 'label',
@@ -386,6 +442,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/label',
     summary: 'Семантические статус-метки (success, warning, danger).',
+    summaryEn: 'Semantic status tags (success, warning, danger).',
   },
   {
     id: 'leader',
@@ -394,6 +451,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/leader',
     summary: 'Заполнение промежутка между подписью и значением.',
+    summaryEn: 'Dotted leader line connecting a label and its aligned value.',
   },
   {
     id: 'list',
@@ -402,6 +460,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/list',
     summary: 'Стилизованные списки с разделителями и полосатостью.',
+    summaryEn: 'Styled lists with custom markers, dividers, and striping.',
   },
   {
     id: 'sortable',
@@ -410,6 +469,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/sortable',
     summary: 'Перетаскивание и изменение порядка элементов.',
+    summaryEn: 'Drag-and-drop and keyboard-accessible item reordering.',
   },
   {
     id: 'table',
@@ -418,6 +478,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/table',
     summary: 'Таблицы данных с компактным режимом и выделением строк.',
+    summaryEn: 'Data tables with compact density, sorting, and row selection.',
   },
   {
     id: 'text',
@@ -426,6 +487,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/text',
     summary: 'Модификаторы стиля, цвета, выравнивания и обрезки текста.',
+    summaryEn: 'Text color, scale, monospace, alignment, and truncation modifiers.',
   },
 
   // Feedback & Status
@@ -436,6 +498,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/alert',
     summary: 'Информационные и предупреждающие баннеры состояний.',
+    summaryEn: 'Informational, warning, and critical status banners.',
   },
   {
     id: 'notification',
@@ -444,6 +507,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/notification',
     summary: 'Всплывающие уведомления (toast) с таймером.',
+    summaryEn: 'Stacked toast notifications with dismissal and placement.',
   },
   {
     id: 'placeholder',
@@ -452,6 +516,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/placeholder',
     summary: 'Пустые состояния и зоны-заглушки.',
+    summaryEn: 'Empty-state regions and dropzone placeholders.',
   },
   {
     id: 'progress',
@@ -460,6 +525,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/progress',
     summary: 'Шкалы прогресса, заряда и телеметрии.',
+    summaryEn: 'Progress, charge, and telemetry level bars.',
   },
   {
     id: 'spinner',
@@ -468,6 +534,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/spinner',
     summary: 'Индикатор асинхронной загрузки.',
+    summaryEn: 'Asynchronous loading indicator.',
   },
 
   // Overlays & Popups
@@ -478,6 +545,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/drop',
     summary: 'Базовый выпадающий контейнер позиционирования.',
+    summaryEn: 'Base anchored floating container for popovers and panels.',
   },
   {
     id: 'dropbar',
@@ -486,6 +554,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/dropbar',
     summary: 'Полноширинная выпадающая панель.',
+    summaryEn: 'Full-width edge-anchored dropbar panel.',
   },
   {
     id: 'dropdown',
@@ -494,6 +563,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/dropdown',
     summary: 'Выпадающее меню действий.',
+    summaryEn: 'Action dropdown menu with single or multi-column lists.',
   },
   {
     id: 'lightbox',
@@ -502,6 +572,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/lightbox',
     summary: 'Полноэкранный просмотр изображений и медиа.',
+    summaryEn: 'Fullscreen modal viewer for images and media slides.',
   },
   {
     id: 'modal',
@@ -510,6 +581,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/modal',
     summary: 'Диалоговые и подтверждающие модальные окна.',
+    summaryEn: 'Dialog and confirmation modal windows.',
   },
   {
     id: 'offcanvas',
@@ -518,6 +590,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/offcanvas',
     summary: 'Выдвижная боковая панель поверх интерфейса.',
+    summaryEn: 'Slide-over side drawer rendered above the interface.',
   },
   {
     id: 'overlay',
@@ -526,6 +599,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/overlay',
     summary: 'Слой-наложение контента поверх медиа и карточек.',
+    summaryEn: 'Content overlay layer placed over media and cards.',
   },
   {
     id: 'tooltip',
@@ -534,6 +608,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/tooltip',
     summary: 'Всплывающие подсказки при наведении и фокусе.',
+    summaryEn: 'Floating hints triggered on hover and keyboard focus.',
   },
 
   // Media & Graphics
@@ -544,6 +619,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/background',
     summary: 'Фоновые заливки, изображения и режимы покрытия.',
+    summaryEn: 'Surface fills, technical blueprint grids, and cover modes.',
   },
   {
     id: 'cover',
@@ -552,6 +628,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/cover',
     summary: 'Масштабирование медиа с заполнением контейнера.',
+    summaryEn: 'Scales media to fill its container with optional overlays.',
   },
   {
     id: 'icon',
@@ -560,6 +637,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/icon',
     summary: 'Векторная система иконок единого масштаба.',
+    summaryEn: 'Uniform vector icon system using Material Symbols Sharp.',
   },
   {
     id: 'image',
@@ -568,6 +646,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/image',
     summary: 'Отображение изображений и ленивая загрузка.',
+    summaryEn: 'Responsive image display with aspect ratios and fallbacks.',
   },
   {
     id: 'marker',
@@ -576,6 +655,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/marker',
     summary: 'Интерактивные маркеры-точки поверх карт и схем.',
+    summaryEn: 'Interactive coordinate pins placed over maps and schematics.',
   },
   {
     id: 'slider',
@@ -584,6 +664,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/slider',
     summary: 'Горизонтальная лента прокручиваемых элементов.',
+    summaryEn: 'Horizontal scrollable strip of cards and items.',
   },
   {
     id: 'slideshow',
@@ -592,6 +673,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/slideshow',
     summary: 'Полноразмерное слайд-шоу с переходами.',
+    summaryEn: 'Full-bleed slide showcase with animated transitions.',
   },
   {
     id: 'svg',
@@ -600,6 +682,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/svg',
     summary: 'Встраивание и наследование цвета SVG-графики.',
+    summaryEn: 'Inline SVG wrapper inheriting token stroke and fill colors.',
   },
   {
     id: 'video',
@@ -608,6 +691,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/video',
     summary: 'Воспроизведение и управление видео-слотами.',
+    summaryEn: 'Video playback slot with HUD telemetry and autoplay modes.',
   },
 
   // Utilities & Motion
@@ -618,6 +702,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/animation',
     summary: 'Библиотека декларативных анимаций появления и движения.',
+    summaryEn: 'Declarative entrance and spring-based motion presets.',
   },
   {
     id: 'inverse',
@@ -626,6 +711,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/inverse',
     summary: 'Контрастное инвертирование компонентов на тёмном/светлом фоне.',
+    summaryEn: 'Inverts component contrast for light or dark sub-surfaces.',
   },
   {
     id: 'parallax',
@@ -634,6 +720,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/parallax',
     summary: 'Сдвиг слоёв в зависимости от скролла.',
+    summaryEn: 'Scroll-linked depth offset across layered panels.',
   },
   {
     id: 'print',
@@ -642,6 +729,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/print',
     summary: 'Адаптация отображения для печати (web-only utility).',
+    summaryEn: 'Print media visibility and preview controls (web-only utility).',
   },
   {
     id: 'scroll',
@@ -650,6 +738,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/scroll',
     summary: 'Плавный переход к якорным секциям.',
+    summaryEn: 'Smooth anchor scrolling to target sections.',
   },
   {
     id: 'scrollspy',
@@ -658,6 +747,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/scrollspy',
     summary: 'Отслеживание видимости блоков при прокрутке.',
+    summaryEn: 'Tracks active viewport sections while scrolling.',
   },
   {
     id: 'transition',
@@ -666,6 +756,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/transition',
     summary: 'Управляемые переходы состояний и hover-эффекты.',
+    summaryEn: 'Controlled hover reveal effects and state transitions.',
   },
   {
     id: 'utility',
@@ -674,6 +765,7 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/utility',
     summary: 'Набор атомарных вспомогательных классов.',
+    summaryEn: 'Atomic helper classes for borders, elevation, and scrolling.',
   },
   {
     id: 'visibility',
@@ -682,5 +774,6 @@ export const COMPONENT_CATALOG: readonly CatalogItem[] = [
     status: 'stable',
     uikitUrl: 'https://getuikit.com/docs/visibility',
     summary: 'Управление видимостью по брейкпоинтам и состояниям.',
+    summaryEn: 'Controls element visibility by breakpoints and hover state.',
   },
 ] as const;

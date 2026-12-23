@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BUTTON_SPEC } from '@swk/design-system';
+import { getButtonSpec, getCategoryLabel } from '@swk/design-system';
 import {
   Button,
   ButtonGroup,
@@ -12,6 +12,7 @@ import {
 } from '@swk/components';
 import { PreviewStage, type ViewportPreset } from '../components/PreviewStage';
 import { SpecTable } from '../components/SpecTable';
+import { useLocale } from '../i18n';
 
 interface ButtonPageProps {
   viewport: ViewportPreset;
@@ -45,9 +46,12 @@ const VARIANTS: SwkButtonVariant[] = [
 const SIZES: SwkControlSize[] = ['small', 'medium', 'large'];
 
 export function ButtonPage({ viewport }: ButtonPageProps) {
+  const { locale, tr } = useLocale();
+  const buttonSpec = useMemo(() => getButtonSpec(locale), [locale]);
+
   const [variant, setVariant] = useState<SwkButtonVariant>('primary');
   const [size, setSize] = useState<SwkControlSize>('medium');
-  const [label, setLabel] = useState('Engage Thrusters');
+  const [customLabel, setCustomLabel] = useState<string | null>(null);
   const [icon, setIcon] = useState<'' | SwkIconName>('power_settings_new');
   const [iconPosition, setIconPosition] = useState<SwkIconPosition>('left');
   const [disabled, setDisabled] = useState(false);
@@ -56,15 +60,27 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
   const [fullWidth, setFullWidth] = useState(false);
   const [square, setSquare] = useState(false);
   const [forceState, setForceState] = useState<SwkForcedButtonState>('default');
-  const [eventLog, setEventLog] = useState('Нажмите кнопку в Live Preview, чтобы увидеть событие click.');
+  const [lastClickLog, setLastClickLog] = useState<string | null>(null);
 
   const [airlockMode, setAirlockMode] = useState<'open' | 'cycle' | 'bolt'>('cycle');
   const [verticalNav, setVerticalNav] = useState<'atmos' | 'power' | 'comms'>('atmos');
   const [asyncLoading, setAsyncLoading] = useState(false);
 
+  const label = customLabel ?? tr('Запустить двигатели', 'Engage Thrusters');
+  const eventLog =
+    lastClickLog ??
+    tr(
+      'Нажмите кнопку в Live Preview, чтобы увидеть событие click.',
+      'Click the button in Live Preview to observe the click event.'
+    );
+
   const handlePlaygroundClick = () => {
-    const stamp = new Date().toLocaleTimeString('ru-RU', { hour12: false });
-    setEventLog(`[${stamp}] click · variant="${variant}" size="${size}"${icon ? ` icon="${icon}"` : ''}`);
+    const stamp = new Date().toLocaleTimeString(locale === 'ru' ? 'ru-RU' : 'en-US', {
+      hour12: false,
+    });
+    setLastClickLog(
+      `[${stamp}] click · variant="${variant}" size="${size}"${icon ? ` icon="${icon}"` : ''}`
+    );
   };
 
   const playgroundCodeTabs = useMemo(() => {
@@ -116,36 +132,39 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
     <div className="docs-page">
       <header className="docs-page-header">
         <div className="docs-page-header__meta">
-          <span className="docs-pill">Actions</span>
+          <span className="docs-pill">{getCategoryLabel('actions', locale)}</span>
           <span className="docs-pill">SS14 + TGUI</span>
           <a
-            href={BUTTON_SPEC.uikitReference}
+            href={buttonSpec.uikitReference}
             target="_blank"
             rel="noreferrer"
             className="docs-ext-link"
           >
-            UIkit Reference
+            {tr('Референс UIkit', 'UIkit Reference')}
             <Icon name="open_in_new" size={13} />
           </a>
         </div>
         <h1 className="docs-h1">Button</h1>
-        <p className="docs-lead">{BUTTON_SPEC.purpose}</p>
+        <p className="docs-lead">{buttonSpec.purpose}</p>
       </header>
 
       <PreviewStage
-        title="Interactive Playground"
-        description="Меняйте свойства справа, нажимайте кнопку, переключайте геометрию (Chamfer / Sharp) и палитру в верхней панели."
+        title={tr('Интерактивная песочница', 'Interactive Playground')}
+        description={tr(
+          'Меняйте свойства справа, нажимайте кнопку, переключайте геометрию (Chamfer / Sharp) и палитру в верхней панели.',
+          'Adjust properties on the right, click the button, and toggle geometry (Chamfer / Sharp) or palette in the top bar.'
+        )}
         viewport={viewport}
         codeTabs={playgroundCodeTabs}
         footer={
           <div className="docs-event-log">
-            <span className="docs-event-log__tag">EVENT</span>
+            <span className="docs-event-log__tag">{tr('СОБЫТИЕ', 'EVENT')}</span>
             <code>{eventLog}</code>
           </div>
         }
         controls={
           <div className="docs-controls">
-            <div className="docs-controls__title">Properties</div>
+            <div className="docs-controls__title">{tr('Свойства', 'Properties')}</div>
 
             <label className="docs-field">
               <span>variant</span>
@@ -176,12 +195,12 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
             </label>
 
             <label className="docs-field">
-              <span>label (empty = icon-only)</span>
+              <span>{tr('подпись (пусто = только иконка)', 'label (empty = icon-only)')}</span>
               <input
                 type="text"
                 value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                placeholder="Empty for icon-only"
+                onChange={(e) => setCustomLabel(e.target.value)}
+                placeholder={tr('Оставьте пустым для icon-only', 'Empty for icon-only')}
               />
             </label>
 
@@ -194,7 +213,7 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
                 >
                   {PLAYGROUND_ICONS.map((ic) => (
                     <option key={ic.value || 'none'} value={ic.value}>
-                      {ic.label}
+                      {ic.value ? ic.label : tr('Нет', 'None')}
                     </option>
                   ))}
                 </select>
@@ -214,12 +233,12 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
             </div>
 
             <label className="docs-field">
-              <span>preview state</span>
+              <span>{tr('состояние превью', 'preview state')}</span>
               <select
                 value={forceState}
                 onChange={(e) => setForceState(e.target.value as SwkForcedButtonState)}
               >
-                <option value="default">interactive (auto)</option>
+                <option value="default">{tr('интерактивно (авто)', 'interactive (auto)')}</option>
                 <option value="hover">forced :hover</option>
                 <option value="active">forced :active</option>
                 <option value="focus">forced :focus</option>
@@ -228,23 +247,43 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
 
             <div className="docs-checks">
               <label className="docs-check">
-                <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={disabled}
+                  onChange={(e) => setDisabled(e.target.checked)}
+                />
                 <span>disabled</span>
               </label>
               <label className="docs-check">
-                <input type="checkbox" checked={loading} onChange={(e) => setLoading(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={loading}
+                  onChange={(e) => setLoading(e.target.checked)}
+                />
                 <span>loading</span>
               </label>
               <label className="docs-check">
-                <input type="checkbox" checked={selected} onChange={(e) => setSelected(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={(e) => setSelected(e.target.checked)}
+                />
                 <span>selected</span>
               </label>
               <label className="docs-check">
-                <input type="checkbox" checked={fullWidth} onChange={(e) => setFullWidth(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={fullWidth}
+                  onChange={(e) => setFullWidth(e.target.checked)}
+                />
                 <span>fullWidth</span>
               </label>
               <label className="docs-check">
-                <input type="checkbox" checked={square} onChange={(e) => setSquare(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={square}
+                  onChange={(e) => setSquare(e.target.checked)}
+                />
                 <span>square</span>
               </label>
             </div>
@@ -263,7 +302,7 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
             fullWidth={fullWidth}
             square={square}
             forceState={forceState === 'default' ? undefined : forceState}
-            ariaLabel={!label ? icon || 'Action' : undefined}
+            ariaLabel={!label ? icon || tr('Действие', 'Action') : undefined}
             onClick={handlePlaygroundClick}
           >
             {label}
@@ -273,10 +312,16 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
 
       <div className="docs-examples-stack">
         <PreviewStage
-          title="Variants (SS14 Palette + 1px Thin Perimeter)"
-          description="Тонкая 1px обводка проходит по всему периметру, включая 45° фаски SS14."
+          title={tr(
+            'Варианты (Палитра SS14 + тонкий 1px контур)',
+            'Variants (SS14 Palette + 1px Thin Perimeter)'
+          )}
+          description={tr(
+            'Тонкая 1px обводка проходит по всему периметру, включая 45° фаски SS14.',
+            'A crisp 1px border wraps the entire 6-sided perimeter, including 45° chamfers.'
+          )}
           viewport={viewport}
-          code={BUTTON_SPEC.usageExamples[0].code}
+          code={buttonSpec.usageExamples[0].code}
         >
           <div className="docs-row-wrap">
             <Button variant="primary">Primary</Button>
@@ -289,8 +334,11 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
         </PreviewStage>
 
         <PreviewStage
-          title="States & Refined Focus"
-          description="Аккуратный фокус через подсветку тонкой рамки --swk-focus-border и мягкий ореол по контуру без грубого внешнего outline."
+          title={tr('Состояния и аккуратный фокус', 'States & Refined Focus')}
+          description={tr(
+            'Аккуратный фокус через подсветку тонкой рамки --swk-focus-border и мягкий ореол по контуру без грубого внешнего outline.',
+            'Refined focus via thin --swk-focus-border highlight and a tight contour halo without a bulky outer outline.'
+          )}
           viewport={viewport}
           code={`<Button variant="primary">Default</Button>
 <Button variant="primary" disabled>Disabled</Button>
@@ -299,93 +347,168 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
         >
           <div className="docs-row-wrap">
             <Button variant="primary">Default</Button>
-            <Button variant="primary" forceState="hover">Hover</Button>
-            <Button variant="primary" forceState="active">Active</Button>
-            <Button variant="primary" forceState="focus">Focus</Button>
-            <Button variant="default" forceState="focus">Focus Default</Button>
-            <Button variant="primary" disabled>Disabled</Button>
-            <Button variant="primary" loading>Loading</Button>
-            <Button variant="default" selected>Selected</Button>
+            <Button variant="primary" forceState="hover">
+              Hover
+            </Button>
+            <Button variant="primary" forceState="active">
+              Active
+            </Button>
+            <Button variant="primary" forceState="focus">
+              Focus
+            </Button>
+            <Button variant="default" forceState="focus">
+              Focus Default
+            </Button>
+            <Button variant="primary" disabled>
+              Disabled
+            </Button>
+            <Button variant="primary" loading>
+              Loading
+            </Button>
+            <Button variant="default" selected>
+              Selected
+            </Button>
             <Button
               variant="secondary"
               icon="upload"
               loading={asyncLoading}
               onClick={handleAsyncDemo}
             >
-              {asyncLoading ? 'Syncing...' : 'Test Async'}
+              {asyncLoading
+                ? tr('Синхронизация...', 'Syncing...')
+                : tr('Тест загрузки', 'Test Async')}
             </Button>
           </div>
         </PreviewStage>
 
         <PreviewStage
-          title="Sizes, Material Symbols Sharp Icons & Full Width"
-          description="Рубленые иконки Google Material Symbols Sharp, квадратные icon-only контролы и полноширинный режим."
+          title={tr(
+            'Размеры, иконки Material Symbols Sharp и полная ширина',
+            'Sizes, Material Symbols Sharp Icons & Full Width'
+          )}
+          description={tr(
+            'Рубленые иконки Google Material Symbols Sharp, квадратные icon-only контролы и полноширинный режим.',
+            'Sharp Google Material Symbols icons, square icon-only controls, and full-width layout mode.'
+          )}
           viewport={viewport}
-          code={BUTTON_SPEC.usageExamples[1].code}
+          code={buttonSpec.usageExamples[1].code}
         >
           <div className="docs-col-stack">
             <div className="docs-row-wrap">
-              <Button variant="primary" size="small">Small</Button>
-              <Button variant="primary" size="medium">Medium</Button>
-              <Button variant="primary" size="large">Large</Button>
+              <Button variant="primary" size="small">
+                Small
+              </Button>
+              <Button variant="primary" size="medium">
+                Medium
+              </Button>
+              <Button variant="primary" size="large">
+                Large
+              </Button>
             </div>
             <div className="docs-row-wrap">
-              <Button variant="primary" icon="power_settings_new">Activate Reactor</Button>
-              <Button variant="default" icon="arrow_forward" iconPosition="right">Next Sector</Button>
-              <Button variant="danger" icon="delete">Purge</Button>
+              <Button variant="primary" icon="power_settings_new">
+                {tr('Активировать реактор', 'Activate Reactor')}
+              </Button>
+              <Button variant="default" icon="arrow_forward" iconPosition="right">
+                {tr('Следующий сектор', 'Next Sector')}
+              </Button>
+              <Button variant="danger" icon="delete">
+                {tr('Сброс', 'Purge')}
+              </Button>
               <span className="docs-specimen-divider" />
-              <Button variant="default" icon="settings" ariaLabel="Settings" />
-              <Button variant="primary" icon="bolt" ariaLabel="Boost" />
-              <Button variant="ghost" icon="refresh" ariaLabel="Refresh" />
-              <Button variant="danger" icon="lock" ariaLabel="Lock" />
+              <Button variant="default" icon="settings" ariaLabel={tr('Настройки', 'Settings')} />
+              <Button variant="primary" icon="bolt" ariaLabel={tr('Ускорение', 'Boost')} />
+              <Button variant="ghost" icon="refresh" ariaLabel={tr('Обновить', 'Refresh')} />
+              <Button variant="danger" icon="lock" ariaLabel={tr('Блокировка', 'Lock')} />
             </div>
             <Button variant="secondary" icon="terminal" fullWidth>
-              Execute Station Console Command
+              {tr('Выполнить команду консольного узла', 'Execute Station Console Command')}
             </Button>
           </div>
         </PreviewStage>
 
         <PreviewStage
-          title="ButtonGroup (SS14 OpenRight / OpenBoth / OpenLeft)"
-          description="Кнопки стыкуются с общей 1px границей; крайние сохраняют диагональные фаски, внутренние становятся прямоугольными."
+          title={tr(
+            'Сцепленная группа ButtonGroup (OpenRight / OpenBoth / OpenLeft)',
+            'ButtonGroup (SS14 OpenRight / OpenBoth / OpenLeft)'
+          )}
+          description={tr(
+            'Кнопки стыкуются с общей 1px границей; крайние сохраняют диагональные фаски, внутренние становятся прямоугольными.',
+            'Buttons join along a shared 1px seam; outer edges preserve diagonal chamfers while inner seams stay square.'
+          )}
           viewport={viewport}
-          code={BUTTON_SPEC.usageExamples[2].code}
+          code={buttonSpec.usageExamples[2].code}
         >
           <div className="docs-row-wrap docs-row-wrap--start">
             <ButtonGroup>
-              <Button variant="default" icon="lock_open" selected={airlockMode === 'open'} onClick={() => setAirlockMode('open')}>
-                Open
+              <Button
+                variant="default"
+                icon="lock_open"
+                selected={airlockMode === 'open'}
+                onClick={() => setAirlockMode('open')}
+              >
+                {tr('Открыть', 'Open')}
               </Button>
-              <Button variant="default" icon="refresh" selected={airlockMode === 'cycle'} onClick={() => setAirlockMode('cycle')}>
-                Cycle
+              <Button
+                variant="default"
+                icon="refresh"
+                selected={airlockMode === 'cycle'}
+                onClick={() => setAirlockMode('cycle')}
+              >
+                {tr('Цикл', 'Cycle')}
               </Button>
-              <Button variant="danger" icon="lock" selected={airlockMode === 'bolt'} onClick={() => setAirlockMode('bolt')}>
-                Bolt
+              <Button
+                variant="danger"
+                icon="lock"
+                selected={airlockMode === 'bolt'}
+                onClick={() => setAirlockMode('bolt')}
+              >
+                {tr('Болты', 'Bolt')}
               </Button>
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button variant="default" size="small" icon="remove" ariaLabel="Decrease" />
-              <Button variant="default" size="small">101.3 kPa</Button>
-              <Button variant="default" size="small" icon="add" ariaLabel="Increase" />
+              <Button variant="default" size="small" icon="remove" ariaLabel={tr('Уменьшить', 'Decrease')} />
+              <Button variant="default" size="small">
+                {tr('101.3 кПа', '101.3 kPa')}
+              </Button>
+              <Button variant="default" size="small" icon="add" ariaLabel={tr('Увеличить', 'Increase')} />
             </ButtonGroup>
 
             <ButtonGroup orientation="vertical">
-              <Button variant="default" size="small" icon="sensors" selected={verticalNav === 'atmos'} onClick={() => setVerticalNav('atmos')}>
-                Atmospherics
+              <Button
+                variant="default"
+                size="small"
+                icon="sensors"
+                selected={verticalNav === 'atmos'}
+                onClick={() => setVerticalNav('atmos')}
+              >
+                {tr('Атмосферика', 'Atmospherics')}
               </Button>
-              <Button variant="default" size="small" icon="bolt" selected={verticalNav === 'power'} onClick={() => setVerticalNav('power')}>
-                Power Grid
+              <Button
+                variant="default"
+                size="small"
+                icon="bolt"
+                selected={verticalNav === 'power'}
+                onClick={() => setVerticalNav('power')}
+              >
+                {tr('Энергосеть', 'Power Grid')}
               </Button>
-              <Button variant="default" size="small" icon="terminal" selected={verticalNav === 'comms'} onClick={() => setVerticalNav('comms')}>
-                Comms Relay
+              <Button
+                variant="default"
+                size="small"
+                icon="terminal"
+                selected={verticalNav === 'comms'}
+                onClick={() => setVerticalNav('comms')}
+              >
+                {tr('Связь', 'Comms Relay')}
               </Button>
             </ButtonGroup>
           </div>
         </PreviewStage>
       </div>
 
-      <SpecTable spec={BUTTON_SPEC} />
+      <SpecTable spec={buttonSpec} />
     </div>
   );
 }

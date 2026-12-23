@@ -1,14 +1,17 @@
-import type { MouseEvent } from 'react';
+import { useMemo, type MouseEvent } from 'react';
 import {
   COMPONENT_CATALOG,
+  getMotionSchemeDescription,
   SWK_MOTION_SCHEMES,
   SWK_PALETTES,
   type SwkColorMode,
+  type SwkLocale,
   type SwkMotionScheme,
   type SwkPaletteId,
   type SwkShapeMode,
 } from '@swk/design-system';
 import { Icon } from '@swk/components';
+import { useLocale } from '../i18n';
 import { routeToPath, type AppRoute } from '../router';
 import type { ViewportPreset } from './PreviewStage';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
@@ -30,16 +33,14 @@ interface TopbarProps {
   onToggleMobileNav: () => void;
 }
 
-const VIEWPORT_OPTIONS: readonly SegmentedOption<ViewportPreset>[] = [
-  { id: 'full', label: 'Full' },
-  { id: '1024', label: '1024' },
-  { id: '768', label: '768' },
-  { id: '390', label: '390' },
-];
-
 const SHAPE_OPTIONS: readonly SegmentedOption<SwkShapeMode>[] = [
   { id: 'nano', label: 'Chamfer' },
   { id: 'tgui', label: 'Sharp' },
+];
+
+const LOCALE_OPTIONS: readonly SegmentedOption<SwkLocale>[] = [
+  { id: 'ru', label: 'RU', title: 'Русский язык' },
+  { id: 'en', label: 'EN', title: 'English language' },
 ];
 
 const COMPACT_MOTION_LABELS: Record<SwkMotionScheme, string> = {
@@ -48,14 +49,6 @@ const COMPACT_MOTION_LABELS: Record<SwkMotionScheme, string> = {
   reduced: 'Red',
   off: 'Off',
 };
-
-const MOTION_OPTIONS: readonly SegmentedOption<SwkMotionScheme>[] = SWK_MOTION_SCHEMES.map(
-  (m) => ({
-    id: m.id,
-    label: COMPACT_MOTION_LABELS[m.id],
-    title: m.description,
-  })
-);
 
 const PALETTE_OPTIONS: readonly SegmentedOption<SwkPaletteId>[] = SWK_PALETTES.map((p) => ({
   id: p.id,
@@ -86,8 +79,29 @@ export function Topbar({
   mobileNavOpen,
   onToggleMobileNav,
 }: TopbarProps) {
+  const { locale, setLocale, tr } = useLocale();
   const isDocs = route.type !== 'home';
   const activePalette = SWK_PALETTES.find((p) => p.id === palette) ?? SWK_PALETTES[0];
+
+  const motionOptions = useMemo<readonly SegmentedOption<SwkMotionScheme>[]>(
+    () =>
+      SWK_MOTION_SCHEMES.map((m) => ({
+        id: m.id,
+        label: COMPACT_MOTION_LABELS[m.id],
+        title: getMotionSchemeDescription(m, locale),
+      })),
+    [locale]
+  );
+
+  const viewportOptions = useMemo<readonly SegmentedOption<ViewportPreset>[]>(
+    () => [
+      { id: 'full', label: tr('100%', 'Full') },
+      { id: '1024', label: '1024' },
+      { id: '768', label: '768' },
+      { id: '390', label: '390' },
+    ],
+    [tr]
+  );
 
   const navLink = (target: AppRoute) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -102,7 +116,11 @@ export function Topbar({
           type="button"
           className="docs-menu-btn"
           onClick={onToggleMobileNav}
-          aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={
+            mobileNavOpen
+              ? tr('Закрыть меню навигации', 'Close navigation menu')
+              : tr('Открыть меню навигации', 'Open navigation menu')
+          }
           aria-expanded={mobileNavOpen}
         >
           <Icon name={mobileNavOpen ? 'close' : 'menu'} size={19} />
@@ -119,14 +137,14 @@ export function Topbar({
         </a>
         <span className="docs-version">v1.0</span>
 
-        <nav className="docs-topnav" aria-label="Primary">
+        <nav className="docs-topnav" aria-label={tr('Основная навигация', 'Primary')}>
           <a
             href={routeToPath({ type: 'docs-overview' })}
             className={`docs-topnav__link ${route.type === 'docs-overview' ? 'is-active' : ''}`}
             style={{ textDecoration: 'none' }}
             onClick={navLink({ type: 'docs-overview' })}
           >
-            Docs
+            {tr('Документация', 'Docs')}
           </a>
           <a
             href={routeToPath({ type: 'docs-component', id: 'button' })}
@@ -134,7 +152,7 @@ export function Topbar({
             style={{ textDecoration: 'none' }}
             onClick={navLink({ type: 'docs-component', id: 'button' })}
           >
-            Components
+            {tr('Компоненты', 'Components')}
             <span className="docs-pill">{COMPONENT_CATALOG.length}</span>
           </a>
           <a
@@ -143,59 +161,68 @@ export function Topbar({
             style={{ textDecoration: 'none' }}
             onClick={navLink({ type: 'docs-tokens' })}
           >
-            Design System
+            {tr('Дизайн-система', 'Design System')}
           </a>
         </nav>
       </div>
 
       <div className="docs-topbar__right">
-        <div className="docs-toolbar-group docs-toolbar-group--motion" title="M3E Motion Profile">
+        <div
+          className="docs-toolbar-group docs-toolbar-group--motion"
+          title={tr('Профиль анимаций M3E', 'M3E Motion Profile')}
+        >
           <Icon name="bolt" size={14} className="docs-toolbar-icon" />
           <SegmentedControl
-            options={MOTION_OPTIONS}
+            options={motionOptions}
             value={motionScheme}
             onChange={onMotionSchemeChange}
-            ariaLabel="Motion Profile"
+            ariaLabel={tr('Профиль анимаций', 'Motion Profile')}
           />
         </div>
 
-        <div className="docs-toolbar-group docs-toolbar-group--shape" title="Surface Geometry">
+        <div
+          className="docs-toolbar-group docs-toolbar-group--shape"
+          title={tr('Геометрия граней', 'Surface Geometry')}
+        >
           <SegmentedControl
             options={SHAPE_OPTIONS}
             value={shape}
             onChange={onShapeChange}
-            ariaLabel="Surface Geometry"
+            ariaLabel={tr('Геометрия граней', 'Surface Geometry')}
           />
         </div>
 
         {isDocs && (
           <div
             className="docs-toolbar-group docs-toolbar-group--viewport"
-            title="Preview Viewport Width"
+            title={tr('Ширина области превью', 'Preview Viewport Width')}
           >
             <Icon name="desktop_windows" size={15} className="docs-toolbar-icon" />
             <SegmentedControl
-              options={VIEWPORT_OPTIONS}
+              options={viewportOptions}
               value={viewport}
               onChange={onViewportChange}
-              ariaLabel="Preview Viewport Width"
+              ariaLabel={tr('Ширина превью', 'Preview Viewport Width')}
             />
           </div>
         )}
 
-        <div className="docs-toolbar-group docs-toolbar-group--theme" title="Palette & Color Mode">
+        <div
+          className="docs-toolbar-group docs-toolbar-group--theme"
+          title={tr('Палитра и тема', 'Palette & Color Mode')}
+        >
           <SegmentedControl
             options={PALETTE_OPTIONS}
             value={palette}
             onChange={onPaletteChange}
-            ariaLabel="Palette"
+            ariaLabel={tr('Палитра', 'Palette')}
             className="docs-theme-pills"
           />
 
           <button
             type="button"
             className="docs-theme-cycle-btn"
-            aria-label="Switch palette"
+            aria-label={tr('Переключить палитру', 'Switch palette')}
             onClick={() => {
               const idx = SWK_PALETTES.findIndex((p) => p.id === palette);
               const next = SWK_PALETTES[(idx + 1) % SWK_PALETTES.length];
@@ -212,14 +239,34 @@ export function Topbar({
           <button
             type="button"
             className={`docs-mode-toggle ${colorMode === 'light' ? 'is-light' : 'is-dark'}`}
-            aria-label={colorMode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={colorMode === 'dark' ? 'Переключить на светлую тему' : 'Переключить на темную тему'}
+            aria-label={
+              colorMode === 'dark'
+                ? tr('Переключить на светлую тему', 'Switch to light theme')
+                : tr('Переключить на темную тему', 'Switch to dark theme')
+            }
+            title={
+              colorMode === 'dark'
+                ? tr('Переключить на светлую тему', 'Switch to light theme')
+                : tr('Переключить на темную тему', 'Switch to dark theme')
+            }
             onClick={() => onColorModeChange(colorMode === 'dark' ? 'light' : 'dark')}
           >
             <span key={colorMode} className="docs-mode-toggle__icon">
               <Icon name={colorMode === 'dark' ? 'dark_mode' : 'light_mode'} size={16} />
             </span>
           </button>
+        </div>
+
+        <div
+          className="docs-toolbar-group docs-toolbar-group--lang"
+          title={tr('Язык интерфейса', 'Interface Language')}
+        >
+          <SegmentedControl
+            options={LOCALE_OPTIONS}
+            value={locale}
+            onChange={setLocale}
+            ariaLabel={tr('Язык сайта', 'Language')}
+          />
         </div>
       </div>
     </header>
