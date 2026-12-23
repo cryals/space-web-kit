@@ -199,7 +199,9 @@ $sidebar-width: 268px;
   gap: 12px;
   background-color: var(--swk-bg-surface);
   border-bottom: 1px solid var(--swk-border-subtle);
-  animation: swk-m3-topbar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+  animation:
+    swk-m3-topbar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   transition:
     background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
     border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
@@ -350,7 +352,9 @@ $sidebar-width: 268px;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+  animation:
+    swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
   @for $i from 1 through 5 {
     &:nth-child(#{$i}) {
@@ -584,7 +588,9 @@ $sidebar-width: 268px;
   flex-direction: column;
   background-color: var(--swk-bg-surface);
   border-right: 1px solid var(--swk-border-subtle);
-  animation: swk-m3-sidebar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) 60ms backwards;
+  animation:
+    swk-m3-sidebar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) 60ms backwards,
+    swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) 60ms backwards;
   transition:
     background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
     border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
@@ -828,8 +834,11 @@ $sidebar-width: 268px;
   .docs-page-header,
   .docs-page > .docs-section,
   .docs-page > .docs-stage,
-  .docs-page > .docs-concept-bar {
-    animation: swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+  .docs-page > .docs-concept-bar,
+  .docs-page > .docs-examples-stack > .docs-stage {
+    animation:
+      swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) backwards;
 
     @for $i from 1 through 7 {
       &:nth-child(#{$i}) {
@@ -841,7 +850,9 @@ $sidebar-width: 268px;
   // Expressive M3E button & control draw-in (`backwards` preserves :hover/:active morph transforms 100%)
   .docs-stage__canvas .swk-btn,
   .docs-page .docs-mini-btn {
-    animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+    animation:
+      swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
     @for $i from 1 through 8 {
       &:nth-child(#{$i}) {
@@ -855,7 +866,8 @@ $sidebar-width: 268px;
   .docs-page-header,
   .docs-page > .docs-section,
   .docs-page > .docs-stage,
-  .docs-page > .docs-concept-bar {
+  .docs-page > .docs-concept-bar,
+  .docs-page > .docs-examples-stack > .docs-stage {
     @for $i from 1 through 7 {
       &:nth-child(#{$i}) {
         animation-delay: calc(130ms + #{($i - 1)} * var(--swk-motion-stagger-step, 26ms) * 1.4);
@@ -883,8 +895,10 @@ $sidebar-width: 268px;
   .docs-route-stage .docs-page > .docs-section,
   .docs-route-stage .docs-page > .docs-stage,
   .docs-route-stage .docs-page > .docs-concept-bar,
+  .docs-route-stage .docs-page > .docs-examples-stack > .docs-stage,
   .docs-route-stage .docs-stage__canvas .swk-btn,
   .docs-route-stage .docs-page .docs-mini-btn,
+  .home-hero__glow,
   .home-hero__copy > *,
   .home-hero__actions > *,
   .home-collage__card,
@@ -903,6 +917,7 @@ $sidebar-width: 268px;
   .docs-route-stage .docs-page > .docs-section,
   .docs-route-stage .docs-page > .docs-stage,
   .docs-route-stage .docs-page > .docs-concept-bar,
+  .docs-route-stage .docs-page > .docs-examples-stack > .docs-stage,
   .docs-route-stage .docs-stage__canvas .swk-btn,
   .docs-route-stage .docs-page .docs-mini-btn,
   .docs-stage__body,
@@ -910,6 +925,7 @@ $sidebar-width: 268px;
   .docs-code__pre,
   .docs-code__copy-icon,
   .docs-mode-toggle__icon,
+  .home-hero__glow,
   .home-hero__copy > *,
   .home-hero__actions > *,
   .home-collage__card,
@@ -1186,17 +1202,19 @@ $sidebar-width: 268px;
 
   &.is-stage-entering-from-right {
     animation:
-      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-forward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   }
 
   &.is-stage-entering-from-left {
     animation:
-      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-backward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
     .docs-stage__canvas .swk-btn {
-      animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+      animation:
+        swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
       @for $i from 1 through 8 {
         &:nth-child(#{$i}) {
@@ -1288,13 +1306,13 @@ $sidebar-width: 268px;
 
   &.is-stage-entering-from-right {
     animation:
-      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-forward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   }
 
   &.is-stage-entering-from-left {
     animation:
-      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-backward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   }
 }
@@ -1894,13 +1912,13 @@ $sidebar-width: 268px;
 
   &--forward {
     animation:
-      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-forward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   }
 
   &--backward {
     animation:
-      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-panel-backward-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
       swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
   }
 }

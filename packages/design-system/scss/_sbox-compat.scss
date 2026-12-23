@@ -45,9 +45,9 @@
 // Staggered item entrance (PR #102 & M3E sequence — zero delay in reduced/off automatically).
 // Uses `backwards` (not `both`) so finished entrance never blocks :hover / :active transforms or traps stacking contexts!
 @mixin swk-m3-stagger-item {
-  animation-name: swk-m3-item-in;
-  animation-duration: var(--swk-motion-spatial-fast-duration);
-  animation-timing-function: var(--swk-motion-spatial-fast-curve);
+  animation-name: swk-m3-item-in, swk-m3-fade-in;
+  animation-duration: var(--swk-motion-spatial-fast-duration), var(--swk-motion-effects-fast-duration);
+  animation-timing-function: var(--swk-motion-spatial-fast-curve), var(--swk-motion-effects-fast-curve);
   animation-delay: calc(var(--swk-stagger-i, 0) * var(--swk-motion-stagger-step, 26ms));
   animation-fill-mode: backwards;
 }

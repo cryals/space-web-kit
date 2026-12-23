@@ -127,10 +127,11 @@ export function App() {
         : 'SPACE-WEB-KIT - Документация универсального UI Kit';
   }, [locale]);
 
-  // Mark initial boot complete once skeleton + initial entrance finish so subsequent navigations stay snappy
+  // Mark initial boot complete only AFTER all staggered M3E boot animations have settled
+  // (130ms base + stagger + 500ms spatial default) so removing `.is-booting` never snaps running springs.
   useEffect(() => {
     if (booted) return;
-    const ms = motionScheme === 'reduced' ? 280 : 620;
+    const ms = motionScheme === 'reduced' ? 340 : 1020;
     const timer = window.setTimeout(() => setBooted(true), ms);
     return () => window.clearTimeout(timer);
   }, [booted, motionScheme]);

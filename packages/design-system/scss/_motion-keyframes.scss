@@ -177,14 +177,13 @@
 
 // =========================================================================
 // Staggered Menu / List / Card Sequence (PR #102 & M3E choreography)
+// Pure spatial transform — ALWAYS pair with `swk-m3-fade-in` on effects curve (ζ = 1.0)!
 // =========================================================================
 @keyframes swk-m3-item-in {
   from {
-    opacity: 0;
     transform: translateY(calc(var(--swk-motion-travel-xs, 4px) * -1)) scale(0.985);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -322,13 +321,12 @@
   }
 }
 
+// Pure spatial page entrance — paired with `swk-m3-fade-in` (effects ζ = 1.0, zero opacity overshoot)
 @keyframes swk-m3-page-in {
   from {
-    opacity: 0;
     transform: translateY(var(--swk-motion-travel-md, 14px)) scale(0.985);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -366,51 +364,40 @@
   }
 }
 
-// Shell boot choreography (topbar drop, sidebar slide, skeleton shimmer & dissolve)
+// Shell boot choreography (pure spatial transform — paired with `swk-m3-fade-in` on effects curve)
 @keyframes swk-m3-topbar-in {
   from {
-    opacity: 0;
     transform: translateY(calc(var(--swk-motion-travel-sm, 8px) * -1));
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 @keyframes swk-m3-sidebar-in {
   from {
-    opacity: 0;
     transform: translateX(calc(var(--swk-motion-travel-md, 14px) * -1));
   }
   to {
-    opacity: 1;
     transform: translateX(0);
   }
 }
 
 @keyframes swk-m3-section-in {
   from {
-    opacity: 0;
     transform: translateY(var(--swk-motion-travel-md, 14px)) scale(0.982);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
 
 // Expressive button & control draw-in (ALWAYS use animation-fill-mode: backwards on interactive controls!)
 @keyframes swk-m3-control-draw {
-  0% {
-    opacity: 0;
+  from {
     transform: translateY(var(--swk-motion-travel-sm, 8px)) scale(0.88);
   }
-  65% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
+  to {
     transform: translateY(0) scale(1);
   }
 }

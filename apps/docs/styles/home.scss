@@ -50,6 +50,9 @@
     transparent 72%
   );
   pointer-events: none;
+  animation:
+    swk-m3-surface-in-scale var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-slow-duration) var(--swk-motion-effects-slow-curve) backwards;
 }
 
 .home-hero__grid {
@@ -68,7 +71,9 @@
   gap: 18px;
 
   > * {
-    animation: swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+    animation:
+      swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) backwards;
 
     @for $i from 1 through 5 {
       &:nth-child(#{$i}) {
@@ -151,7 +156,9 @@
   padding-top: 4px;
 
   > * {
-    animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+    animation:
+      swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
     @for $i from 1 through 4 {
       &:nth-child(#{$i}) {
@@ -252,7 +259,9 @@
 .home-collage__card {
   box-shadow: var(--swk-shadow-md);
   background-color: var(--swk-bg-surface);
-  animation: swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+  animation:
+    swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) backwards;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
@@ -268,7 +277,9 @@
   }
 
   .swk-btn {
-    animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+    animation:
+      swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 
     @for $i from 1 through 6 {
       &:nth-child(#{$i}) {
@@ -386,7 +397,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  animation: swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+  animation:
+    swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) backwards;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
@@ -571,9 +584,9 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  animation-name: swk-m3-item-in;
-  animation-duration: var(--swk-motion-spatial-fast-duration);
-  animation-timing-function: var(--swk-motion-spatial-fast-curve);
+  animation-name: swk-m3-item-in, swk-m3-fade-in;
+  animation-duration: var(--swk-motion-spatial-fast-duration), var(--swk-motion-effects-fast-duration);
+  animation-timing-function: var(--swk-motion-spatial-fast-curve), var(--swk-motion-effects-fast-curve);
   animation-delay: calc(var(--swk-stagger-i, 0) * var(--swk-motion-stagger-step, 26ms));
   animation-fill-mode: backwards;
   transition:
