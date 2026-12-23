@@ -6,16 +6,34 @@ export type AppRoute =
   | { type: 'docs-tokens' }
   | { type: 'docs-component'; id: string };
 
+const RAW_BASE = import.meta.env.BASE_URL || '/';
+const BASE_PREFIX = RAW_BASE === '/' ? '' : RAW_BASE.replace(/\/+$/, '');
+
+function withBase(path: string): string {
+  if (!BASE_PREFIX) return path;
+  if (path === '/') return `${BASE_PREFIX}/`;
+  return `${BASE_PREFIX}${path}`;
+}
+
+function stripBase(pathname: string): string {
+  if (!BASE_PREFIX) return pathname;
+  if (pathname === BASE_PREFIX || pathname === `${BASE_PREFIX}/`) return '/';
+  if (pathname.startsWith(`${BASE_PREFIX}/`)) {
+    return pathname.slice(BASE_PREFIX.length);
+  }
+  return pathname;
+}
+
 export function routeToPath(route: AppRoute): string {
   switch (route.type) {
     case 'home':
-      return '/';
+      return withBase('/');
     case 'docs-overview':
-      return '/docs';
+      return withBase('/docs');
     case 'docs-tokens':
-      return '/docs/tokens';
+      return withBase('/docs/tokens');
     case 'docs-component':
-      return `/docs/${route.id}`;
+      return withBase(`/docs/${route.id}`);
   }
 }
 
@@ -31,7 +49,8 @@ export function parseLocation(pathname: string, search: string): AppRoute {
     }
   }
 
-  const clean = pathname.replace(/\/+$/, '') || '/';
+  const relativePath = stripBase(pathname);
+  const clean = relativePath.replace(/\/+$/, '') || '/';
   if (clean === '/' || clean === '/index.html') {
     return { type: 'home' };
   }
