@@ -1,5 +1,6 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '../icons';
+import { useCollapsible } from '../motion';
 
 // 1. Close
 export interface CloseProps {
@@ -58,12 +59,12 @@ export function Link({
       onClick={onClick}
     >
       <span>{children}</span>
-      {external && <Icon name="open_in_new" size={13} />}
+      {external && <Icon name="open_in_new" size={13} className="swk-link__ext-icon" />}
     </a>
   );
 }
 
-// 3. Toggle
+// 3. Toggle (M3E Yoga-compatible smooth expand & collapse disclosure)
 export interface ToggleProps {
   defaultOpen?: boolean;
   open?: boolean;
@@ -85,6 +86,7 @@ export function Toggle({
 }: ToggleProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = controlledOpen ?? internalOpen;
+  const collapse = useCollapsible(isOpen);
 
   const setOpen = (next: boolean) => {
     if (controlledOpen === undefined) setInternalOpen(next);
@@ -100,7 +102,21 @@ export function Toggle({
       onMouseLeave={mode === 'hover' ? () => setOpen(false) : undefined}
     >
       <div className="swk-toggle__trigger">{trigger({ open: isOpen, toggle })}</div>
-      {isOpen && <div className="swk-toggle__content">{children}</div>}
+      {collapse.mounted && (
+        <div
+          ref={collapse.containerRef}
+          style={collapse.style}
+          className={[
+            'swk-toggle__collapse',
+            collapse.isOpen && 'is-open',
+            collapse.isExiting && 'swk-is-exiting',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <div className="swk-toggle__content">{children}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -134,7 +150,7 @@ export function Totop({ label, targetSelector, className, onClick }: TotopProps)
       aria-label={label ?? 'Scroll to top'}
       onClick={handleClick}
     >
-      <Icon name="arrow_upward" size={16} />
+      <Icon name="arrow_upward" size={16} className="swk-totop__icon" />
       {label && <span>{label}</span>}
     </button>
   );

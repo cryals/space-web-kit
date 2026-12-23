@@ -6,11 +6,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Close } from '../actions';
 import { Icon, type SwkIconName } from '../icons';
+import { getStaggerStyle, useNavigationDirection, usePresence } from '../motion';
 import { Slidenav } from '../navigation';
 
-// 1. Modal
+// 1. Modal (M3E Spatial Default enter + snappy non-blocking exit)
 export interface ModalProps {
   open: boolean;
   title?: string;
@@ -32,6 +34,8 @@ export function Modal({
   children,
   className,
 }: ModalProps) {
+  const presence = usePresence(open, 'default');
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -41,19 +45,30 @@ export function Modal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!presence.mounted) return null;
 
-  return (
+  const modalNode = (
     <div
-      className={['swk-modal-backdrop', !centered && 'swk-modal-backdrop--top']
+      className={[
+        'swk-modal-backdrop',
+        !centered && 'swk-modal-backdrop--top',
+        presence.isExiting && 'swk-is-exiting',
+      ]
         .filter(Boolean)
         .join(' ')}
       role="dialog"
       aria-modal="true"
-      onClick={onClose}
+      onClick={presence.isExiting ? undefined : onClose}
     >
       <div
-        className={['swk-modal', `swk-modal--${size}`, className].filter(Boolean).join(' ')}
+        className={[
+          'swk-modal',
+          `swk-modal--${size}`,
+          presence.isExiting && 'swk-is-exiting',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="swk-modal__header">
@@ -65,9 +80,11 @@ export function Modal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 }
 
-// 2. Offcanvas
+// 2. Offcanvas (M3E Spatial Slow edge drawer enter + crisp exit)
 export interface OffcanvasProps {
   open: boolean;
   side?: 'left' | 'right';
@@ -87,6 +104,8 @@ export function Offcanvas({
   children,
   className,
 }: OffcanvasProps) {
+  const presence = usePresence(open, 'slow');
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -96,15 +115,21 @@ export function Offcanvas({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!presence.mounted) return null;
 
-  return (
-    <div className="swk-offcanvas-backdrop" onClick={onClose}>
+  const offcanvasNode = (
+    <div
+      className={['swk-offcanvas-backdrop', presence.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
+      onClick={presence.isExiting ? undefined : onClose}
+    >
       <aside
         className={[
           'swk-offcanvas',
           `swk-offcanvas--${side}`,
           `swk-offcanvas--${mode}`,
+          presence.isExiting && 'swk-is-exiting',
           className,
         ]
           .filter(Boolean)
@@ -121,6 +146,10 @@ export function Offcanvas({
       </aside>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(offcanvasNode, document.body)
+    : offcanvasNode;
 }
 
 // Shared UIkit 12-point drop position union
@@ -138,7 +167,14 @@ export type SwkDropPosition =
   | 'right-center'
   | 'right-bottom';
 
-// 3. Dropdown (UIkit parity: click/hover/both modes, 12 positions, multi-column grid, large modifier, aim-aware hover bridge, Escape & outside click)
+function getDropAxis(pos: SwkDropPosition): 'down' | 'up' | 'left' | 'right' {
+  if (pos.startsWith('top-')) return 'up';
+  if (pos.startsWith('left-')) return 'left';
+  if (pos.startsWith('right-')) return 'right';
+  return 'down';
+}
+
+// 3. Dropdown (UIkit parity + M3E origin-aware spatial enter/exit + staggered item cascade)
 export interface DropdownItem {
   id: string;
   label?: string;
@@ -180,12 +216,14 @@ export function Dropdown({
 }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const presence = usePresence(open, 'fast');
   const rootRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
 
   const allowHover = mode.includes('hover');
   const allowClick = mode.includes('click');
   const resolvedPos: SwkDropPosition = position ?? (align === 'right' ? 'bottom-right' : 'bottom-left');
+  const dropAxis = getDropAxis(resolvedPos);
 
   const clearHide = () => {
     if (hideTimer.current !== null) {
@@ -244,6 +282,8 @@ export function Dropdown({
     }
   };
 
+  let staggerCounter = 0;
+
   const renderList = (list: DropdownItem[]) => (
     <div className="swk-dropdown__list">
       {list.map((item) => {
@@ -257,12 +297,14 @@ export function Dropdown({
             </div>
           );
         }
+        const itemIdx = staggerCounter++;
         return (
           <button
             key={item.id}
             type="button"
             role="menuitem"
             disabled={item.disabled}
+            style={getStaggerStyle(itemIdx)}
             className={[
               'swk-dropdown__item',
               item.active && 'is-active',
@@ -292,49 +334,61 @@ export function Dropdown({
   return (
     <div
       ref={rootRef}
-      className={['swk-dropdown', className].filter(Boolean).join(' ')}
+      className={['swk-dropdown', open && 'is-open', className].filter(Boolean).join(' ')}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       <div className="swk-dropdown__trigger" onClick={handleClick}>
         {trigger}
       </div>
-      {open && (
+      {presence.mounted && (
         <div
           className={[
-            'swk-dropdown__menu',
+            'swk-drop-anchor',
             `swk-drop-pos--${resolvedPos}`,
-            `swk-dropdown__menu--${size}`,
-            `swk-drop-anim--${animation}`,
-            columns && columns.length > 1 && 'swk-dropdown__menu--grid',
+            presence.isExiting && 'swk-is-exiting',
           ]
             .filter(Boolean)
             .join(' ')}
-          role="menu"
-          onMouseEnter={clearHide}
+          onMouseEnter={presence.isExiting ? undefined : clearHide}
         >
-          {columns && columns.length > 0 ? (
-            <div
-              className="swk-dropdown__columns"
-              style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(150px, 1fr))` }}
-            >
-              {columns.map((col, idx) => (
-                <div key={col.title ?? idx} className="swk-dropdown__col">
-                  {col.title && <div className="swk-dropdown__header">{col.title}</div>}
-                  {renderList(col.items)}
-                </div>
-              ))}
-            </div>
-          ) : (
-            renderList(items)
-          )}
+          <div
+            className={[
+              'swk-dropdown__menu',
+              `swk-dropdown__menu--${size}`,
+              `swk-drop-origin--${resolvedPos}`,
+              `swk-drop-axis--${dropAxis}`,
+              `swk-drop-anim--${animation}`,
+              columns && columns.length > 1 && 'swk-dropdown__menu--grid',
+              presence.isExiting && 'swk-is-exiting',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            role="menu"
+          >
+            {columns && columns.length > 0 ? (
+              <div
+                className="swk-dropdown__columns"
+                style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(150px, 1fr))` }}
+              >
+                {columns.map((col, idx) => (
+                  <div key={col.title ?? idx} className="swk-dropdown__col">
+                    {col.title && <div className="swk-dropdown__header">{col.title}</div>}
+                    {renderList(col.items)}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              renderList(items)
+            )}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// 4. Drop (general positioned floating container with aim-aware hover bridge, click pinning, 12 positions, offset & width)
+// 4. Drop (general positioned floating container with M3E origin-aware spatial enter/exit)
 export interface DropProps {
   trigger: ReactNode;
   mode?: 'click' | 'hover' | 'click, hover';
@@ -360,11 +414,13 @@ export function Drop({
 }: DropProps) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const presence = usePresence(open, 'fast');
   const rootRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
 
   const allowHover = mode.includes('hover');
   const allowClick = mode.includes('click');
+  const dropAxis = getDropAxis(position);
 
   const clearHide = () => {
     if (hideTimer.current !== null) {
@@ -402,7 +458,7 @@ export function Drop({
   return (
     <div
       ref={rootRef}
-      className={['swk-drop', className].filter(Boolean).join(' ')}
+      className={['swk-drop', open && 'is-open', className].filter(Boolean).join(' ')}
       onMouseEnter={() => {
         if (!allowHover) return;
         clearHide();
@@ -430,25 +486,39 @@ export function Drop({
       >
         {trigger}
       </div>
-      {open && (
+      {presence.mounted && (
         <div
           className={[
-            'swk-drop__panel',
+            'swk-drop-anchor',
             `swk-drop-pos--${position}`,
-            `swk-drop__panel--w-${width}`,
-            `swk-drop-anim--${animation}`,
-          ].join(' ')}
+            presence.isExiting && 'swk-is-exiting',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           style={{ ['--_drop-offset' as string]: `${offset}px` }}
-          onMouseEnter={clearHide}
+          onMouseEnter={presence.isExiting ? undefined : clearHide}
         >
-          {children}
+          <div
+            className={[
+              'swk-drop__panel',
+              `swk-drop__panel--w-${width}`,
+              `swk-drop-origin--${position}`,
+              `swk-drop-axis--${dropAxis}`,
+              `swk-drop-anim--${animation}`,
+              presence.isExiting && 'swk-is-exiting',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {children}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// 5. Dropbar (UIkit Top/Bottom/Left/Right directions + Default/Large padding)
+// 5. Dropbar (UIkit Top/Bottom/Left/Right directions + directional M3E enter & exit)
 export interface DropbarProps {
   open: boolean;
   direction?: 'top' | 'bottom' | 'left' | 'right';
@@ -468,6 +538,8 @@ export function Dropbar({
   children,
   className,
 }: DropbarProps) {
+  const presence = usePresence(open, 'default');
+
   useEffect(() => {
     if (!open || !onClose) return;
     const onKey = (e: KeyboardEvent) => {
@@ -477,13 +549,15 @@ export function Dropbar({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!presence.mounted) return null;
+
   return (
     <div
       className={[
         'swk-dropbar',
         `swk-dropbar--${direction}`,
         `swk-dropbar--${size}`,
+        presence.isExiting && 'swk-is-exiting',
         className,
       ]
         .filter(Boolean)
@@ -500,7 +574,7 @@ export function Dropbar({
   );
 }
 
-// 6. Tooltip (All 8 UIkit positions + show delay + smart viewport edge clamping + WAI-ARIA)
+// 6. Tooltip (All 8 UIkit positions + directional origin-aware M3E enter/exit + smart viewport clamping)
 export type SwkTooltipPosition =
   | 'top'
   | 'top-left'
@@ -531,6 +605,7 @@ export function Tooltip({
   const tipId = useId();
   const [visible, setVisible] = useState(false);
   const [shiftX, setShiftX] = useState(0);
+  const presence = usePresence(visible, 'fast');
   const timerRef = useRef<number | null>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
 
@@ -549,14 +624,17 @@ export function Tooltip({
       timerRef.current = null;
     }
     setVisible(false);
-    setShiftX(0);
   };
 
   useEffect(() => () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
   }, []);
 
-  // Clamp tooltip inside viewport/main content bounds so it never clips off-screen!
+  useEffect(() => {
+    if (!presence.mounted) setShiftX(0);
+  }, [presence.mounted]);
+
+  // Clamp tooltip inside viewport bounds using the unscaled outer anchor box
   useLayoutEffect(() => {
     if (!visible || !tipRef.current) return;
     const rect = tipRef.current.getBoundingClientRect();
@@ -568,6 +646,14 @@ export function Tooltip({
     if (dx !== 0) setShiftX(Math.round(dx));
   }, [visible, position, content]);
 
+  const tipAxis = position.startsWith('top')
+    ? 'up'
+    : position.startsWith('bottom')
+      ? 'down'
+      : position === 'left'
+        ? 'left'
+        : 'right';
+
   return (
     <span
       className={['swk-tooltip-anchor', className].filter(Boolean).join(' ')}
@@ -578,19 +664,27 @@ export function Tooltip({
       onBlur={hide}
     >
       {children}
-      {visible && (
+      {presence.mounted && (
         <span
           ref={tipRef}
-          id={tipId}
-          role="tooltip"
-          className={[
-            'swk-tooltip',
-            `swk-tooltip--${position}`,
-            `swk-tooltip--${variant}`,
-          ].join(' ')}
+          className={['swk-tooltip-pos', `swk-tooltip-pos--${position}`].join(' ')}
           style={shiftX !== 0 ? { marginLeft: `${shiftX}px` } : undefined}
         >
-          {content}
+          <span
+            id={tipId}
+            role="tooltip"
+            className={[
+              'swk-tooltip',
+              `swk-tooltip--${variant}`,
+              `swk-tooltip--origin-${position}`,
+              `swk-tooltip--axis-${tipAxis}`,
+              presence.isExiting && 'swk-is-exiting',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {content}
+          </span>
         </span>
       )}
     </span>
@@ -627,7 +721,7 @@ export function Overlay({
   );
 }
 
-// 8. Lightbox
+// 8. Lightbox (M3E slow spatial enter/exit + directional slide transitions between frames)
 export interface LightboxSlide {
   id: string;
   title: string;
@@ -643,6 +737,15 @@ export interface LightboxProps {
 }
 
 export function Lightbox({ slides, openIndex, onChangeIndex }: LightboxProps) {
+  const isOpen = openIndex !== null;
+  const presence = usePresence(isOpen, 'default');
+  const lastIndexRef = useRef<number>(openIndex ?? 0);
+  if (openIndex !== null) {
+    lastIndexRef.current = openIndex;
+  }
+  const activeIndex = openIndex ?? lastIndexRef.current;
+  const { direction, stepKey } = useNavigationDirection(activeIndex);
+
   useEffect(() => {
     if (openIndex === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -654,20 +757,28 @@ export function Lightbox({ slides, openIndex, onChangeIndex }: LightboxProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [openIndex, slides.length, onChangeIndex]);
 
-  if (openIndex === null) return null;
-  const current = slides[openIndex];
+  if (!presence.mounted) return null;
+  const current = slides[activeIndex] ?? slides[0];
+  if (!current) return null;
 
-  return (
+  const lightboxNode = (
     <div
-      className="swk-lightbox-backdrop"
+      className={['swk-lightbox-backdrop', presence.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
       role="dialog"
       aria-modal="true"
-      onClick={() => onChangeIndex(null)}
+      onClick={presence.isExiting ? undefined : () => onChangeIndex(null)}
     >
-      <div className="swk-lightbox" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={['swk-lightbox', presence.isExiting && 'swk-is-exiting']
+          .filter(Boolean)
+          .join(' ')}
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="swk-lightbox__bar">
           <span className="swk-lightbox__counter">
-            {openIndex + 1} / {slides.length} · {current.title}
+            {activeIndex + 1} / {slides.length} · {current.title}
           </span>
           <Close onClick={() => onChangeIndex(null)} />
         </header>
@@ -675,9 +786,17 @@ export function Lightbox({ slides, openIndex, onChangeIndex }: LightboxProps) {
           <Slidenav
             direction="prev"
             size="large"
-            onClick={() => onChangeIndex((openIndex - 1 + slides.length) % slides.length)}
+            onClick={() => onChangeIndex((activeIndex - 1 + slides.length) % slides.length)}
           />
-          <div className="swk-lightbox__visual">
+          <div
+            key={`${current.id}-${stepKey}`}
+            className={[
+              'swk-lightbox__visual',
+              direction !== 'none' && `swk-lightbox__visual--${direction}`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             <Icon name={current.icon} size={56} color={current.accent} />
             <h3>{current.title}</h3>
             <p>{current.caption}</p>
@@ -685,10 +804,12 @@ export function Lightbox({ slides, openIndex, onChangeIndex }: LightboxProps) {
           <Slidenav
             direction="next"
             size="large"
-            onClick={() => onChangeIndex((openIndex + 1) % slides.length)}
+            onClick={() => onChangeIndex((activeIndex + 1) % slides.length)}
           />
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(lightboxNode, document.body) : lightboxNode;
 }

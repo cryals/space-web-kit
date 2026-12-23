@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { SwkMotionScheme, SwkShapeMode, SwkThemeId } from '@swk/design-system';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  getMotionExitMs,
+  type SwkColorMode,
+  type SwkMotionScheme,
+  type SwkPaletteId,
+  type SwkShapeMode,
+} from '@swk/design-system';
+import { getActiveMotionScheme } from '@swk/components';
+import { BootSkeletonOverlay } from './components/BootSkeletonOverlay';
 import type { ViewportPreset } from './components/PreviewStage';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
@@ -10,24 +18,35 @@ import { OverviewPage } from './pages/OverviewPage';
 import { TokensPage } from './pages/TokensPage';
 import { parseLocation, routeToPath, type AppRoute } from './router';
 
+function getRouteKey(route: AppRoute): string {
+  return route.type === 'docs-component' ? `${route.type}:${route.id}` : route.type;
+}
+
 function getInitialPrefs() {
   const params = new URLSearchParams(window.location.search);
   const rawTheme = params.get('theme');
-  const theme: SwkThemeId =
-    rawTheme === 'ss14-system' ||
-    rawTheme === 'light-neutral' ||
-    rawTheme === 'nanotrasen'
-      ? rawTheme
-      : 'nanotrasen';
+  const rawMode = params.get('mode');
+
+  const palette: SwkPaletteId = rawTheme === 'ss14-system' || rawTheme === 'cyan' ? 'ss14-system' : 'nanotrasen';
+  const colorMode: SwkColorMode =
+    rawMode === 'light' || rawTheme === 'light-neutral' ? 'light' : 'dark';
 
   const rawShape = params.get('shape');
   const shape: SwkShapeMode = rawShape === 'tgui' ? 'tgui' : 'nano';
 
   const rawMotion = params.get('motion');
-  const motion: SwkMotionScheme = rawMotion === 'standard' ? 'standard' : 'expressive';
+  // M3 Expressive (`expressive`) is enabled by default unless explicitly overridden via `?motion=...`
+  const motion: SwkMotionScheme =
+    rawMotion === 'expressive' ||
+    rawMotion === 'standard' ||
+    rawMotion === 'reduced' ||
+    rawMotion === 'off'
+      ? rawMotion
+      : 'expressive';
 
   return {
-    theme,
+    palette,
+    colorMode,
     shape,
     motion,
     route: parseLocation(window.location.pathname, window.location.search),
@@ -35,25 +54,75 @@ function getInitialPrefs() {
 }
 
 export function App() {
-  const initial = getInitialPrefs();
-  const [theme, setTheme] = useState<SwkThemeId>(initial.theme);
+  const initialRef = useRef<ReturnType<typeof getInitialPrefs> | null>(null);
+  if (!initialRef.current) {
+    initialRef.current = getInitialPrefs();
+  }
+  const initial = initialRef.current;
+
+  const [palette, setPalette] = useState<SwkPaletteId>(initial.palette);
+  const [colorMode, setColorMode] = useState<SwkColorMode>(initial.colorMode);
   const [shape, setShape] = useState<SwkShapeMode>(initial.shape);
   const [motionScheme, setMotionScheme] = useState<SwkMotionScheme>(initial.motion);
   const [viewport, setViewport] = useState<ViewportPreset>('full');
   const [route, setRoute] = useState<AppRoute>(initial.route);
+  const [displayedRoute, setDisplayedRoute] = useState<AppRoute>(initial.route);
+  const [routePhase, setRoutePhase] = useState<'entering' | 'exiting'>('entering');
+  const [booted, setBooted] = useState<boolean>(() => initial.motion === 'off');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-swk-theme', theme);
-  }, [theme]);
+  const bootVariantRef = useRef<'home' | 'docs'>(
+    initial.route.type === 'home' ? 'home' : 'docs'
+  );
 
-  useEffect(() => {
+  // Sync root data attributes synchronously before paint so M3E boot animations read the right profile on frame 0
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute('data-swk-theme', palette);
+  }, [palette]);
+
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute('data-swk-mode', colorMode);
+  }, [colorMode]);
+
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-swk-shape', shape);
   }, [shape]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-swk-motion', motionScheme);
   }, [motionScheme]);
+
+  // Mark initial boot complete once skeleton + initial entrance finish so subsequent navigations stay snappy
+  useEffect(() => {
+    if (booted) return;
+    const ms = motionScheme === 'reduced' ? 280 : 620;
+    const timer = window.setTimeout(() => setBooted(true), ms);
+    return () => window.clearTimeout(timer);
+  }, [booted, motionScheme]);
+
+  // Interruptible two-phase page-to-page route transition (Home <-> Docs <-> Tokens <-> Component)
+  useEffect(() => {
+    const nextKey = getRouteKey(route);
+    const currentKey = getRouteKey(displayedRoute);
+    if (nextKey === currentKey) return;
+
+    const exitMs = getMotionExitMs('fast', getActiveMotionScheme());
+    if (exitMs <= 0) {
+      setDisplayedRoute(route);
+      setRoutePhase('entering');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+
+    setRoutePhase('exiting');
+    const timer = window.setTimeout(() => {
+      setDisplayedRoute(route);
+      setRoutePhase('entering');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }, exitMs);
+
+    return () => window.clearTimeout(timer);
+  }, [route, displayedRoute]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -80,27 +149,35 @@ export function App() {
     }
     setRoute(nextRoute);
     setMobileNavOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const isHome = route.type === 'home';
+  const isDisplayedHome = displayedRoute.type === 'home';
+  const displayedRouteKey = getRouteKey(displayedRoute);
+  const leavingWorkspace =
+    !isDisplayedHome && routePhase === 'exiting' && route.type === 'home';
 
   return (
-    <div className="docs-shell">
+    <div className={['docs-shell', !booted && 'is-booting'].filter(Boolean).join(' ')}>
+      <BootSkeletonOverlay variant={bootVariantRef.current} />
+
       <Topbar
         route={route}
         onNavigate={handleNavigate}
-        theme={theme}
-        onThemeChange={setTheme}
+        palette={palette}
+        onPaletteChange={setPalette}
+        colorMode={colorMode}
+        onColorModeChange={setColorMode}
         shape={shape}
         onShapeChange={setShape}
+        motionScheme={motionScheme}
+        onMotionSchemeChange={setMotionScheme}
         viewport={viewport}
         onViewportChange={setViewport}
         mobileNavOpen={mobileNavOpen}
         onToggleMobileNav={() => setMobileNavOpen((prev) => !prev)}
       />
 
-      {isHome ? (
+      {isDisplayedHome ? (
         <>
           <Sidebar
             route={route}
@@ -109,16 +186,32 @@ export function App() {
             onCloseMobile={() => setMobileNavOpen(false)}
             drawerOnly
           />
-          <HomePage
-            theme={theme}
-            onThemeChange={setTheme}
-            shape={shape}
-            onShapeChange={setShape}
-            onNavigate={handleNavigate}
-          />
+          <div
+            key="route-home"
+            className={`docs-route-stage docs-route-stage--home is-route-${routePhase}`}
+          >
+            <HomePage
+              palette={palette}
+              onPaletteChange={setPalette}
+              colorMode={colorMode}
+              onColorModeChange={setColorMode}
+              shape={shape}
+              onShapeChange={setShape}
+              motionScheme={motionScheme}
+              onMotionSchemeChange={setMotionScheme}
+              onNavigate={handleNavigate}
+            />
+          </div>
         </>
       ) : (
-        <div className="docs-workspace">
+        <div
+          className={[
+            'docs-workspace',
+            leavingWorkspace && 'is-workspace-exiting',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Sidebar
             route={route}
             onNavigate={handleNavigate}
@@ -126,23 +219,30 @@ export function App() {
             onCloseMobile={() => setMobileNavOpen(false)}
           />
           <main className="docs-main">
-            {route.type === 'docs-overview' && (
-              <OverviewPage onNavigate={handleNavigate} />
-            )}
-            {route.type === 'docs-tokens' && (
-              <TokensPage
-                theme={theme}
-                onThemeChange={setTheme}
-                motionScheme={motionScheme}
-                onMotionSchemeChange={setMotionScheme}
-              />
-            )}
-            {route.type === 'docs-component' && route.id === 'button' && (
-              <ButtonPage viewport={viewport} />
-            )}
-            {route.type === 'docs-component' && route.id !== 'button' && (
-              <ComponentPage componentId={route.id} viewport={viewport} />
-            )}
+            <div
+              key={displayedRouteKey}
+              className={`docs-route-stage is-route-${routePhase}`}
+            >
+              {displayedRoute.type === 'docs-overview' && (
+                <OverviewPage onNavigate={handleNavigate} />
+              )}
+              {displayedRoute.type === 'docs-tokens' && (
+                <TokensPage
+                  palette={palette}
+                  onPaletteChange={setPalette}
+                  colorMode={colorMode}
+                  onColorModeChange={setColorMode}
+                  motionScheme={motionScheme}
+                  onMotionSchemeChange={setMotionScheme}
+                />
+              )}
+              {displayedRoute.type === 'docs-component' && displayedRoute.id === 'button' && (
+                <ButtonPage viewport={viewport} />
+              )}
+              {displayedRoute.type === 'docs-component' && displayedRoute.id !== 'button' && (
+                <ComponentPage componentId={displayedRoute.id} viewport={viewport} />
+              )}
+            </div>
           </main>
         </div>
       )}

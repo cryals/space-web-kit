@@ -41,11 +41,20 @@
   color: var(--swk-text-secondary);
   font-size: inherit;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     color: var(--swk-link-hover);
+    background-color: var(--swk-ghost-hover);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  &:active {
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:focus-visible {
@@ -55,10 +64,14 @@
 
 .swk-breadcrumb__sep {
   color: var(--swk-text-muted);
-  font-family: var(--swk-font-mono);
+  flex-shrink: 0;
+
+  &:not(.swk-icon) {
+    font-family: var(--swk-font-mono);
+  }
 }
 
-// Nav
+// Nav (with M3E Yoga Flexbox collapsible submenus + staggered sub-items)
 .swk-nav {
   margin: 0;
   padding: 6px;
@@ -147,12 +160,14 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.985);
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.975);
   }
 
   &:hover:not(:disabled) {
@@ -222,6 +237,22 @@
   }
 }
 
+.swk-nav__sub-collapse {
+  display: flex;
+  flex-direction: column;
+  transition:
+    height var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &.swk-is-exiting {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      height var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve),
+      opacity var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve);
+  }
+}
+
 .swk-nav__sub {
   margin: 2px 0 4px 12px;
   padding: 0 0 0 8px;
@@ -230,6 +261,14 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.swk-nav__sub-item {
+  @include sbox.swk-m3-stagger-item;
+
+  .swk-nav__sub-collapse.swk-is-exiting & {
+    animation: none;
+  }
 }
 
 .swk-nav__sub-btn {
@@ -245,6 +284,23 @@
   color: var(--swk-text-muted);
   font-size: 12.5px;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      transform: translateX(var(--swk-motion-icon-nudge, 2px));
+    }
+  }
+
+  &:active:not(:disabled) {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.975);
+  }
 
   &:hover:not(:disabled),
   &.is-active {
@@ -341,12 +397,14 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.95);
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:hover:not(:disabled) {
@@ -399,6 +457,7 @@
   min-width: 190px;
   padding: 4px;
   border: 1px solid var(--swk-border-strong);
+  border-radius: var(--swk-control-radius, 2px);
   background-color: var(--swk-bg-elevated);
   box-shadow: var(--swk-shadow-md);
   display: flex;
@@ -406,8 +465,15 @@
   gap: 2px;
   transform-origin: top left;
   animation:
-    swk-drop-enter-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-drop-enter-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+  &.swk-is-exiting {
+    pointer-events: none;
+    animation:
+      swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 .swk-navbar__drop-item {
@@ -417,15 +483,34 @@
   width: 100%;
   padding: 6px 8px;
   border: 0;
+  border-radius: 2px;
   background: transparent;
   color: var(--swk-text-secondary);
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
+  @include sbox.swk-m3-stagger-item;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  &:hover {
-    background-color: var(--swk-bg-subtle);
-    color: var(--swk-text-primary);
+  .swk-navbar__dropdown.swk-is-exiting & {
+    animation: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--swk-bg-subtle);
+      color: var(--swk-text-primary);
+      transform: translateX(var(--swk-motion-icon-nudge, 2px));
+    }
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.97);
   }
 
   &.is-danger {
@@ -464,7 +549,6 @@
     --_sf-bg: var(--swk-default-bg);
     --_sf-border: var(--swk-default-border);
     --_sf-cut: 5px;
-    --_sf-cut-in: 4.4px;
     @include sbox.swk-chamfer-frame-base(both);
 
     &:hover:not(:disabled) {
@@ -472,9 +556,14 @@
       --_sf-border: var(--swk-default-border-hover);
     }
 
+    &:active:not(:disabled) {
+      --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    }
+
     &.is-active {
       --_sf-bg: var(--swk-primary);
       --_sf-border: var(--swk-primary-border);
+      --_sf-cut: min(var(--swk-motion-morph-cut-selected, 9px), 7px);
       color: var(--swk-text-on-accent);
     }
 
@@ -495,6 +584,16 @@
       clip-path: none;
       border-radius: 1px;
     }
+
+    &:active:not(:disabled) {
+      &::before { border-radius: var(--swk-motion-morph-radius-press, 7px); }
+      &::after { border-radius: max(1px, calc(var(--swk-motion-morph-radius-press, 7px) - 1px)); }
+    }
+
+    &.is-active {
+      &::before { border-radius: var(--swk-motion-morph-radius-selected, 5px); }
+      &::after { border-radius: max(1px, calc(var(--swk-motion-morph-radius-selected, 5px) - 1px)); }
+    }
   }
 }
 
@@ -513,11 +612,13 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.95);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:hover:not(:disabled) {
@@ -539,11 +640,18 @@
   }
 }
 
-// Tab
+// Tab (with M3E Floating Spring Indicator + Directional Panel Transition)
 .swk-tab-wrap {
   display: flex;
   flex-direction: column;
   width: 100%;
+
+  &.has-sliding-indicator .swk-tab.is-active {
+    border-bottom-color: transparent;
+    border-top-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
 
   &--bottom {
     flex-direction: column-reverse;
@@ -637,7 +745,6 @@
       --_sf-bg: var(--swk-bg-inset);
       --_sf-border: var(--swk-border-subtle);
       --_sf-cut: 6px;
-      --_sf-cut-in: 5.4px;
       @include sbox.swk-chamfer-frame-base(tr);
       border-bottom: 0;
 
@@ -646,9 +753,14 @@
         --_sf-border: var(--swk-default-border);
       }
 
+      &:active:not(:disabled) {
+        --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+      }
+
       &.is-active {
         --_sf-bg: var(--swk-primary);
         --_sf-border: var(--swk-primary-border);
+        --_sf-cut: min(var(--swk-motion-morph-cut-selected, 9px), 8px);
         color: var(--swk-text-on-accent);
       }
 
@@ -662,6 +774,7 @@
 }
 
 .swk-tab-list {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -682,7 +795,61 @@
   }
 }
 
+// Floating M3E Spring Indicator (glides smoothly across tabs in both Web & S&box!)
+.swk-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+
+  &.is-animated {
+    transition:
+      transform var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+      width var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+      height var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+      opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    background-color: var(--swk-highlight);
+  }
+
+  &--top::after {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+  }
+
+  &--bottom::after {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+  }
+
+  &--left::after {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 2px;
+  }
+
+  &--right::after {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+  }
+}
+
 .swk-tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -697,12 +864,13 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.96);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:hover:not(:disabled) {
@@ -744,6 +912,22 @@
   background-color: var(--swk-bg-surface);
   font-size: 13px;
   color: var(--swk-text-secondary);
+  overflow: hidden;
+}
+
+.swk-tab-panel__inner,
+.swk-switcher__stage-inner {
+  &--forward {
+    animation:
+      swk-m3-panel-forward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
+
+  &--backward {
+    animation:
+      swk-m3-panel-backward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
 }
 
 // Switcher
@@ -760,6 +944,7 @@
   border-radius: var(--swk-control-radius, 2px);
   background-color: var(--swk-bg-surface);
   font-size: 13px;
+  overflow: hidden;
 }
 
 // Pagination
@@ -797,6 +982,10 @@
       @include sbox.swk-chamfer-set-corners(tr);
     }
 
+    > .swk-pagination__btn:active:not(:disabled) {
+      transform: scaleY(0.94);
+    }
+
     > .swk-pagination__btn:hover,
     > .swk-pagination__btn.is-active,
     > .swk-pagination__btn:focus-visible {
@@ -830,11 +1019,14 @@
   font-size: 12px;
 }
 
+.swk-pagination__arrow {
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
 .swk-pagination__btn {
   --_sf-bg: var(--swk-default-bg);
   --_sf-border: var(--swk-default-border);
   --_sf-cut: 5px;
-  --_sf-cut-in: 4.4px;
   @include sbox.swk-chamfer-frame-base(both);
 
   min-width: 28px;
@@ -850,10 +1042,13 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
-    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.93);
+    --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
   }
 
   &--wide {
@@ -862,10 +1057,22 @@
 
   &--prev {
     @include sbox.swk-chamfer-set-corners(bl);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) .swk-pagination__arrow {
+        transform: translateX(calc(var(--swk-motion-icon-nudge, 2px) * -1));
+      }
+    }
   }
 
   &--next {
     @include sbox.swk-chamfer-set-corners(tr);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) .swk-pagination__arrow {
+        transform: translateX(var(--swk-motion-icon-nudge, 2px));
+      }
+    }
   }
 
   &:hover:not(:disabled) {
@@ -877,6 +1084,7 @@
   &.is-active {
     --_sf-bg: var(--swk-primary);
     --_sf-border: var(--swk-primary-border);
+    --_sf-cut: min(var(--swk-motion-morph-cut-selected, 9px), 7px);
     color: var(--swk-text-on-accent);
   }
 
@@ -900,6 +1108,11 @@
       clip-path: none;
       border-radius: 1px;
     }
+
+    &.is-active {
+      &::before { border-radius: var(--swk-motion-morph-radius-selected, 5px); }
+      &::after { border-radius: max(1px, calc(var(--swk-motion-morph-radius-selected, 5px) - 1px)); }
+    }
   }
 }
 
@@ -919,8 +1132,12 @@
     width: 9px;
     height: 9px;
 
+    &:active {
+      transform: rotate(45deg) scale(0.85);
+    }
+
     &.is-active {
-      transform: rotate(45deg) scale(1.15);
+      transform: rotate(45deg) scale(1.22);
     }
   }
 
@@ -931,7 +1148,7 @@
 
     &.is-active {
       transform: none;
-      width: 26px;
+      width: 28px;
     }
   }
 
@@ -941,7 +1158,7 @@
 
     &.is-active {
       width: 5px;
-      height: 26px;
+      height: 28px;
     }
   }
 }
@@ -965,10 +1182,14 @@
     border-color: var(--swk-text-primary);
   }
 
+  &:active {
+    transform: scale(0.84);
+  }
+
   &.is-active {
     background-color: var(--swk-highlight);
     border-color: var(--swk-highlight-border);
-    transform: scale(1.22);
+    transform: scale(1.24);
   }
 
   &:focus-visible {
@@ -976,7 +1197,7 @@
   }
 }
 
-// Iconnav (SS14 Attached Chamfer Strip vs Spaced + Horizontal & Vertical outer corners)
+// Iconnav (SS14 Attached Chamfer Strip vs Spaced + M3E Connected Physics)
 .swk-iconnav {
   display: inline-flex;
   align-items: center;
@@ -997,7 +1218,6 @@
     gap: 5px;
   }
 
-  // Attached horizontal bar: bottom-left on first, square middle, top-right on last!
   &--attached.swk-iconnav--horizontal {
     gap: 0;
 
@@ -1016,9 +1236,12 @@
     > .swk-iconnav__btn:last-child:not(:first-child) {
       @include sbox.swk-chamfer-set-corners(tr);
     }
+
+    > .swk-iconnav__btn:active:not(:disabled) {
+      transform: scaleY(0.93);
+    }
   }
 
-  // Attached vertical bar: top-right on first, square middle, bottom-left on last!
   &--vertical {
     flex-direction: column;
     align-items: stretch;
@@ -1042,9 +1265,12 @@
     > .swk-iconnav__btn:last-child:not(:first-child) {
       @include sbox.swk-chamfer-set-corners(bl);
     }
+
+    > .swk-iconnav__btn:active:not(:disabled) {
+      transform: scaleX(0.95);
+    }
   }
 
-  // Square / TGUI shape override
   &--shape-square,
   [data-swk-shape='tgui'] & {
     > .swk-iconnav__btn {
@@ -1067,11 +1293,14 @@
   }
 }
 
+.swk-iconnav__icon {
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
 .swk-iconnav__btn {
   --_sf-bg: var(--swk-default-bg);
   --_sf-border: var(--swk-default-border);
   --_sf-cut: var(--_iconnav-cut);
-  --_sf-cut-in: max(0px, calc(var(--_iconnav-cut) - 0.6px));
   @include sbox.swk-chamfer-frame-base(both);
 
   min-width: var(--_iconnav-size);
@@ -1085,10 +1314,22 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.92);
+    --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
+
+    .swk-iconnav__icon {
+      transform: scale(0.88);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) .swk-iconnav__icon {
+      transform: scale(1.1);
+    }
   }
 
   &:hover:not(:disabled) {
@@ -1103,6 +1344,10 @@
     --_sf-border: var(--swk-primary-border);
     color: var(--swk-text-on-accent);
     z-index: 2;
+
+    .swk-iconnav__icon {
+      transform: scale(1.06);
+    }
   }
 
   &:disabled {
@@ -1145,6 +1390,11 @@
       clip-path: none;
       border-radius: 1px;
     }
+
+    &:active {
+      &::before { border-radius: var(--swk-motion-morph-radius-press, 7px); }
+      &::after { border-radius: max(1px, calc(var(--swk-motion-morph-radius-press, 7px) - 1px)); }
+    }
   }
 }
 
@@ -1152,7 +1402,6 @@
   --_sf-bg: var(--_thumb-bg, var(--swk-default-bg));
   --_sf-border: var(--swk-border-default);
   --_sf-cut: 7px;
-  --_sf-cut-in: 6.4px;
   @include sbox.swk-chamfer-frame-base(both);
 
   width: 88px;
@@ -1169,11 +1418,19 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     filter var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(var(--swk-motion-hover-lift, -1px)) scale(1.02);
+    }
+  }
+
   &:active {
-    transform: scale(0.95);
+    --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:hover {
@@ -1184,6 +1441,7 @@
   &.is-active {
     opacity: 1;
     --_sf-border: var(--swk-focus-border);
+    --_sf-cut: var(--swk-motion-morph-cut-selected, 9px);
     filter: drop-shadow(0 0 3px var(--swk-focus-halo));
   }
 
@@ -1194,12 +1452,15 @@
   }
 }
 
-// Slidenav (prev = bottom-left chamfer, next = top-right chamfer + optional joined container)
+// Slidenav (Directional chevron micro-nudge + expressive press morph)
+.swk-slidenav__icon {
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
 .swk-slidenav {
   --_sf-bg: var(--swk-bg-elevated);
   --_sf-border: var(--swk-default-border);
   --_sf-cut: 7px;
-  --_sf-cut-in: 6.4px;
   @include sbox.swk-chamfer-frame-base(bl);
 
   width: 34px;
@@ -1212,32 +1473,45 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
-    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.92);
+    --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
   }
 
   &--prev {
     @include sbox.swk-chamfer-set-corners(bl);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) .swk-slidenav__icon {
+        transform: translateX(calc(var(--swk-motion-icon-nudge, 2px) * -1));
+      }
+    }
   }
 
   &--next {
     @include sbox.swk-chamfer-set-corners(tr);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) .swk-slidenav__icon {
+        transform: translateX(var(--swk-motion-icon-nudge, 2px));
+      }
+    }
   }
 
   &--small {
     width: 26px;
     height: 26px;
     --_sf-cut: 5px;
-    --_sf-cut-in: 4.4px;
   }
 
   &--large {
     width: 44px;
     height: 44px;
     --_sf-cut: 9px;
-    --_sf-cut-in: 8.4px;
   }
 
   &--primary {
@@ -1290,6 +1564,11 @@
       clip-path: none;
       border-radius: 1px;
     }
+
+    &:active:not(:disabled) {
+      &::before { border-radius: var(--swk-motion-morph-radius-press, 7px); }
+      &::after { border-radius: max(1px, calc(var(--swk-motion-morph-radius-press, 7px) - 1px)); }
+    }
   }
 }
 
@@ -1304,11 +1583,15 @@
     > .swk-slidenav:not(:first-child) {
       margin-left: -1px;
     }
+
+    > .swk-slidenav:active:not(:disabled) {
+      transform: scaleY(0.93);
+    }
   }
 }
 
 // =========================================================================
-// Dropnav (Full UIkit Parity: hover/click modes, hover bridge, Dropbar, Stretch, Subnav/Tab)
+// Dropnav (M3E Origin-Aware Panel Enter/Exit + Centered Spatial Fix + Staggered Items)
 // =========================================================================
 .swk-dropnav-root {
   position: relative;
@@ -1320,7 +1603,6 @@
   &--align-center .swk-dropnav { justify-content: center; }
   &--align-right .swk-dropnav { justify-content: flex-end; }
 
-  // Bar style (default SS14 console bar)
   &--bar .swk-dropnav {
     padding: 4px;
     border: 1px solid var(--swk-border-default);
@@ -1328,7 +1610,6 @@
     background-color: var(--swk-bg-surface);
   }
 
-  // Subnav style (minimal UIkit subnav)
   &--subnav .swk-dropnav {
     padding: 0;
     border: 0;
@@ -1336,7 +1617,6 @@
     gap: 6px;
   }
 
-  // Subnav Pill style (SS14 chamfered pill toggles)
   &--subnav-pill .swk-dropnav {
     padding: 0;
     border: 0;
@@ -1348,7 +1628,6 @@
     --_sf-bg: var(--swk-default-bg);
     --_sf-border: var(--swk-default-border);
     --_sf-cut: 5px;
-    --_sf-cut-in: 4.4px;
     @include sbox.swk-chamfer-frame-base(both);
 
     &:hover:not(:disabled) {
@@ -1356,15 +1635,19 @@
       --_sf-border: var(--swk-default-border-hover);
     }
 
+    &:active:not(:disabled) {
+      --_sf-cut: var(--swk-motion-morph-cut-press, 3px);
+    }
+
     &.is-open,
     &.is-active {
       --_sf-bg: var(--swk-primary);
       --_sf-border: var(--swk-primary-border);
+      --_sf-cut: min(var(--swk-motion-morph-cut-selected, 9px), 7px);
       color: var(--swk-text-on-accent);
     }
   }
 
-  // Tab style (UIkit "Dropnav and tab")
   &--tab .swk-dropnav {
     padding: 0;
     border: 0;
@@ -1431,12 +1714,15 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    --_sf-cut var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:active:not(:disabled) {
-    transform: scale(0.96);
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:hover:not(:disabled),
@@ -1469,37 +1755,14 @@
   }
 }
 
-@keyframes swk-drop-enter-spatial {
-  from {
-    transform: translateY(-8px) scale(0.96);
-  }
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes swk-drop-enter-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.swk-dropnav__panel {
+// Outer positioning anchor so align="center" gets full M3E spatial spring without transform clash!
+.swk-dropnav__panel-anchor {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
   z-index: 60;
-  min-width: 210px;
-  padding: 6px;
-  border: 1px solid var(--swk-border-strong);
-  border-radius: var(--swk-control-radius, 2px);
-  background-color: var(--swk-bg-elevated);
-  box-shadow: var(--swk-shadow-md);
-  transform-origin: top left;
-  animation:
-    swk-drop-enter-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-drop-enter-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  // Invisible hover bridge spanning the gap between trigger and panel so pointer NEVER loses hover!
+  // Invisible hover bridge spanning the gap between trigger and panel
   &::before {
     content: '';
     position: absolute;
@@ -1513,17 +1776,11 @@
   &--align-center {
     left: 50%;
     transform: translateX(-50%);
-    animation: swk-drop-enter-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
   }
 
   &--align-right {
     left: auto;
     right: 0;
-    transform-origin: top right;
-  }
-
-  &--wide {
-    min-width: 390px;
   }
 
   &--stretch {
@@ -1531,6 +1788,41 @@
     right: 0;
     width: 100%;
     transform: none;
+  }
+
+  &.swk-is-exiting {
+    pointer-events: none;
+  }
+}
+
+.swk-dropnav__panel {
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--swk-border-strong);
+  border-radius: var(--swk-control-radius, 2px);
+  background-color: var(--swk-bg-elevated);
+  box-shadow: var(--swk-shadow-md);
+  transform-origin: top left;
+  animation:
+    swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+  &--origin-center { transform-origin: top center; }
+  &--origin-right { transform-origin: top right; }
+
+  &--wide {
+    min-width: 390px;
+  }
+
+  &--stretch {
+    width: 100%;
+    transform-origin: top center;
+  }
+
+  &.swk-is-exiting {
+    animation:
+      swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
   }
 }
 
@@ -1547,10 +1839,9 @@
   box-shadow: var(--swk-shadow-md);
   transform-origin: top center;
   animation:
-    swk-drop-enter-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-drop-enter-fade var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+    swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
 
-  // Hover bridge between nav bar and dropbar
   &::before {
     content: '';
     position: absolute;
@@ -1559,6 +1850,13 @@
     right: 0;
     height: 12px;
     background: transparent;
+  }
+
+  &.swk-is-exiting {
+    pointer-events: none;
+    animation:
+      swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
   }
 }
 
@@ -1591,12 +1889,7 @@
   }
 }
 
-.swk-dropnav__column {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+.swk-dropnav__column,
 .swk-dropnav__list {
   display: flex;
   flex-direction: column;
@@ -1632,6 +1925,29 @@
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
+  @include sbox.swk-m3-stagger-item;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-dropnav__panel.swk-is-exiting &,
+  .swk-dropnav__dropbar.swk-is-exiting & {
+    animation: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      transform: translateX(var(--swk-motion-icon-nudge, 2px));
+    }
+  }
+
+  &:active:not(:disabled) {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.97);
+  }
 
   &:hover:not(:disabled),
   &:focus-visible {

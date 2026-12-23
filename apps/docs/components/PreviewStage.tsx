@@ -1,6 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { SwkIcon } from '@swk/components';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { getMotionExitMs } from '@swk/design-system';
+import { getActiveMotionScheme, SwkIcon } from '@swk/components';
 import { CodeBlock, type CodeTab } from './CodeBlock';
+import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 export type ViewportPreset = 'full' | '1024' | '768' | '390';
 
@@ -23,6 +25,27 @@ const VIEWPORT_WIDTH_MAP: Record<ViewportPreset, string> = {
   '390': '390px',
 };
 
+const MODE_OPTIONS: readonly SegmentedOption<'preview' | 'code'>[] = [
+  {
+    id: 'preview',
+    label: (
+      <>
+        <SwkIcon name="visibility" size={14} />
+        <span>Preview</span>
+      </>
+    ),
+  },
+  {
+    id: 'code',
+    label: (
+      <>
+        <SwkIcon name="code" size={14} />
+        <span>Code</span>
+      </>
+    ),
+  },
+];
+
 export function PreviewStage({
   title,
   description,
@@ -35,7 +58,98 @@ export function PreviewStage({
   defaultMode = 'preview',
 }: PreviewStageProps) {
   const [mode, setMode] = useState<'preview' | 'code'>(defaultMode);
+  const [displayedMode, setDisplayedMode] = useState<'preview' | 'code'>(defaultMode);
+  const [switchPhase, setSwitchPhase] = useState<'idle' | 'exiting' | 'entering'>('idle');
+  const [switchDir, setSwitchDir] = useState<'to-code' | 'to-preview'>('to-code');
+  const [shellHeight, setShellHeight] = useState<number | undefined>(undefined);
+
+  const shellRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const exitTimerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+
   const hasCode = Boolean(code || (codeTabs && codeTabs.length > 0));
+
+  const clearTimers = () => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearTimers(), []);
+
+  const handleModeChange = (nextMode: 'preview' | 'code') => {
+    if (nextMode === mode) return;
+    clearTimers();
+    setMode(nextMode);
+
+    const scheme = getActiveMotionScheme();
+    const exitMs = getMotionExitMs('fast', scheme);
+    if (exitMs <= 0) {
+      setDisplayedMode(nextMode);
+      setSwitchPhase('idle');
+      setShellHeight(undefined);
+      return;
+    }
+
+    const fromH = shellRef.current?.getBoundingClientRect().height;
+    if (fromH && fromH > 0) {
+      setShellHeight(Math.round(fromH));
+    }
+
+    setSwitchDir(nextMode === 'code' ? 'to-code' : 'to-preview');
+    setSwitchPhase('exiting');
+
+    const snappyExit = Math.min(exitMs, 115);
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = null;
+      setDisplayedMode(nextMode);
+      setSwitchPhase('entering');
+    }, snappyExit);
+  };
+
+  useLayoutEffect(() => {
+    if (switchPhase !== 'entering') return;
+    const inner = innerRef.current;
+    if (!inner) return;
+
+    const targetH = Math.round(inner.scrollHeight);
+    const scheme = getActiveMotionScheme();
+    const settleMs = scheme === 'reduced' ? 200 : 480;
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (targetH > 0) {
+        setShellHeight(targetH);
+      }
+      settleTimerRef.current = window.setTimeout(() => {
+        settleTimerRef.current = null;
+        setShellHeight(undefined);
+        setSwitchPhase('idle');
+      }, settleMs);
+    });
+  }, [switchPhase, displayedMode]);
+
+  const animClass =
+    switchPhase === 'exiting'
+      ? switchDir === 'to-code'
+        ? 'is-stage-exiting-left'
+        : 'is-stage-exiting-right'
+      : switchPhase === 'entering'
+        ? switchDir === 'to-code'
+          ? 'is-stage-entering-from-right'
+          : 'is-stage-entering-from-left'
+        : '';
 
   return (
     <section className="docs-stage">
@@ -45,48 +159,61 @@ export function PreviewStage({
           {description && <p className="docs-stage__desc">{description}</p>}
         </div>
         {hasCode && (
-          <div className="docs-segmented">
-            <button
-              type="button"
-              className={`docs-segmented__btn ${mode === 'preview' ? 'is-active' : ''}`}
-              onClick={() => setMode('preview')}
-            >
-              <SwkIcon name="visibility" size={14} />
-              <span>Preview</span>
-            </button>
-            <button
-              type="button"
-              className={`docs-segmented__btn ${mode === 'code' ? 'is-active' : ''}`}
-              onClick={() => setMode('code')}
-            >
-              <SwkIcon name="code" size={14} />
-              <span>Code</span>
-            </button>
-          </div>
+          <SegmentedControl
+            options={MODE_OPTIONS}
+            value={mode}
+            onChange={handleModeChange}
+            ariaLabel="Preview or code view"
+          />
         )}
       </div>
 
-      {mode === 'preview' ? (
-        <div className={`docs-stage__body ${controls ? 'has-controls' : ''}`}>
-          <div className="docs-stage__canvas-wrap">
+      <div
+        ref={shellRef}
+        className={[
+          'docs-stage__content-shell',
+          shellHeight !== undefined && 'is-animating-height',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={shellHeight !== undefined ? { height: `${shellHeight}px` } : undefined}
+      >
+        <div ref={innerRef} className="docs-stage__content-inner">
+          {displayedMode === 'preview' ? (
             <div
-              className="docs-stage__canvas"
-              style={{ maxWidth: VIEWPORT_WIDTH_MAP[viewport] }}
+              key="preview"
+              className={[
+                'docs-stage__body',
+                controls && 'has-controls',
+                animClass,
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
-              {viewport !== 'full' && (
-                <div className="docs-stage__viewport-tag">{viewport}px viewport</div>
-              )}
-              {children}
+              <div className="docs-stage__canvas-wrap">
+                <div
+                  className="docs-stage__canvas"
+                  style={{ maxWidth: VIEWPORT_WIDTH_MAP[viewport] }}
+                >
+                  {viewport !== 'full' && (
+                    <div className="docs-stage__viewport-tag">{viewport}px viewport</div>
+                  )}
+                  {children}
+                </div>
+                {footer && <div className="docs-stage__footer">{footer}</div>}
+              </div>
+              {controls && <aside className="docs-stage__controls">{controls}</aside>}
             </div>
-            {footer && <div className="docs-stage__footer">{footer}</div>}
-          </div>
-          {controls && <aside className="docs-stage__controls">{controls}</aside>}
+          ) : (
+            <div
+              key="code"
+              className={['docs-stage__code', animClass].filter(Boolean).join(' ')}
+            >
+              <CodeBlock code={code} tabs={codeTabs} />
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="docs-stage__code">
-          <CodeBlock code={code} tabs={codeTabs} />
-        </div>
-      )}
+      </div>
     </section>
   );
 }

@@ -3,32 +3,57 @@ import {
   getMotionTokens,
   primitives,
   SEMANTIC_TOKEN_GROUPS,
-  SWK_THEMES,
+  SWK_MOTION_SCHEMES,
+  SWK_PALETTES,
+  type SwkColorMode,
   type SwkMotionScheme,
-  type SwkThemeId,
+  type SwkPaletteId,
 } from '@swk/design-system';
-import { Button } from '@swk/components';
+import { Button, ButtonGroup, Dropdown, Icon } from '@swk/components';
 import { CodeBlock } from '../components/CodeBlock';
+import { SegmentedControl } from '../components/SegmentedControl';
 
 interface TokensPageProps {
-  theme: SwkThemeId;
-  onThemeChange: (theme: SwkThemeId) => void;
+  palette: SwkPaletteId;
+  onPaletteChange: (palette: SwkPaletteId) => void;
+  colorMode: SwkColorMode;
+  onColorModeChange: (mode: SwkColorMode) => void;
   motionScheme: SwkMotionScheme;
   onMotionSchemeChange: (scheme: SwkMotionScheme) => void;
 }
 
-const MOTION_SCSS_SNIPPET = `// Material Design 3 Expressive: строгое разделение Spatial и Effects
+const MOTION_SCSS_SNIPPET = `// Material Design 3 Expressive: 1:1 Web & S&box Razor Panels parity
 .swk-control {
   transition:
-    // Spatial (ζ = 0.6–0.8, overshoot разрешён) — только transform/size/position
+    // Spatial (ζ = 0.6–0.8, overshoot разрешён) — transform, border-radius, flex-grow
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
-    // Effects (ζ = 1.0, без overshoot) — только color/bg/border/opacity
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    // Effects (ζ = 1.0, без overshoot) — color, background-color, border-color, opacity
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+}
+
+// S&box :intro / :outro зеркалит React usePresence (.swk-is-exiting) 1:1
+.swk-surface {
+  transform-origin: top left;
+  transition:
+    transform var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:intro { opacity: 0; transform: translateY(-8px) scale(0.92); }
+  &:outro {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transition:
+      transform var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve),
+      opacity var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve);
+  }
 }`;
 
-const MOTION_SBOX_CSHARP_SNIPPET = `// Layer C — S&box Razor Panels (Source 2 C# Spring Physics)
-// Те же композитные константы M3 Expressive (damping ζ, stiffness k)
+const MOTION_SBOX_CSHARP_SNIPPET = `// Layer C — S&box Razor Panels (Source 2 C# Spring Physics & Profiles)
+// Те же константы M3 Expressive (damping ζ, stiffness k) и 4 профиля (Expressive / Standard / Reduced / Off)
+public enum SwkMotionScheme { Expressive, Standard, Reduced, Off }
+
 public readonly record struct SwkSpring(float Damping, float Stiffness)
 {
     public static readonly SwkSpring SpatialFast    = new(0.6f, 800f);
@@ -41,13 +66,20 @@ public readonly record struct SwkSpring(float Damping, float Stiffness)
 }`;
 
 export function TokensPage({
-  theme,
-  onThemeChange,
+  palette,
+  onPaletteChange,
+  colorMode,
+  onColorModeChange,
   motionScheme,
   onMotionSchemeChange,
 }: TokensPageProps) {
   const [testedRows, setTestedRows] = useState<Record<string, boolean>>({});
+  const [groupSel, setGroupSel] = useState<'a' | 'b' | 'c'>('b');
   const activeMotionTokens = getMotionTokens(motionScheme);
+  const activeSchemeMeta =
+    SWK_MOTION_SCHEMES.find((s) => s.id === motionScheme) ?? SWK_MOTION_SCHEMES[0];
+  const activePaletteMeta =
+    SWK_PALETTES.find((p) => p.id === palette) ?? SWK_PALETTES[0];
 
   const triggerRow = (id: string) => {
     setTestedRows((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -68,40 +100,70 @@ export function TokensPage({
         <div className="docs-page-header__meta">
           <span className="docs-pill docs-pill--info">Layer A · Single Source of Truth</span>
           <span className="docs-pill">M3 Expressive Motion</span>
-          <span className="docs-pill">S&amp;box SCSS Portable</span>
+          <span className="docs-pill">1:1 Web &amp; S&amp;box Parity</span>
         </div>
         <h1 className="docs-h1">Design System &amp; Tokens</h1>
         <p className="docs-lead">
-          Трёхуровневая система токенов (Primitives → Semantic Themes → Component Variables) и физика движения Material Design 3 Expressive. Все компоненты читают только CSS-переменные с префиксом <code>--swk-*</code> без случайных цветов и таймингов.
+          Трёхуровневая система токенов (Primitives → Semantic Themes → Component Variables) и физика движения Material Design 3 Expressive с 4 профилями (<code>Expressive</code>, <code>Standard</code>, <code>Reduced</code>, <code>Off</code>). Все 81 компонент и оболочка документации читают единые CSS-переменные <code>--swk-*</code>.
         </p>
       </header>
 
       <section className="docs-section">
-        <h2 className="docs-h2">Темы оформления</h2>
-        <div className="docs-three-col">
-          {SWK_THEMES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`docs-theme-card ${theme === t.id ? 'is-active' : ''}`}
-              onClick={() => onThemeChange(t.id)}
-            >
-              <div className="docs-theme-card__head">
-                <strong>{t.name}</strong>
-                <span className="docs-pill">{t.mode}</span>
-              </div>
-              <div className="docs-theme-card__origin">{t.origin}</div>
-              <p className="docs-muted">{t.description}</p>
-              <div className="docs-swatch-strip">
-                {Object.entries(t.swatches).map(([key, hex]) => (
-                  <div key={key} className="docs-swatch-chip" title={`${key}: ${hex}`}>
-                    <span style={{ backgroundColor: hex }} />
-                    <code>{key}</code>
-                  </div>
-                ))}
-              </div>
-            </button>
-          ))}
+        <div className="docs-section-head">
+          <h2 className="docs-h2">Палитры и режим оформления</h2>
+          <SegmentedControl
+            options={[
+              {
+                id: 'dark',
+                label: (
+                  <>
+                    <Icon name="dark_mode" size={14} />
+                    <span>Dark</span>
+                  </>
+                ),
+              },
+              {
+                id: 'light',
+                label: (
+                  <>
+                    <Icon name="light_mode" size={14} />
+                    <span>Light</span>
+                  </>
+                ),
+              },
+            ]}
+            value={colorMode}
+            onChange={onColorModeChange}
+            ariaLabel="Color Mode"
+          />
+        </div>
+        <div className="docs-two-col">
+          {SWK_PALETTES.map((p) => {
+            const activeSwatches = colorMode === 'light' ? p.lightSwatches : p.swatches;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`docs-theme-card ${palette === p.id ? 'is-active' : ''}`}
+                onClick={() => onPaletteChange(p.id)}
+              >
+                <div className="docs-theme-card__head">
+                  <strong>{p.name}</strong>
+                  <span className="docs-pill">{colorMode}</span>
+                </div>
+                <div className="docs-theme-card__origin">{p.origin}</div>
+                <p className="docs-muted">{p.description}</p>
+                <div className="docs-swatch-strip">
+                  {Object.entries(activeSwatches).map(([key, hex]) => (
+                    <div key={key} className="docs-swatch-chip" title={`${key}: ${hex}`}>
+                      <span style={{ backgroundColor: hex }} />
+                      <code>{key}</code>
+                    </div>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -109,30 +171,61 @@ export function TokensPage({
         <div className="docs-section-head">
           <div>
             <h2 className="docs-h2">Motion Physics System - Material Design 3 Expressive</h2>
-            <p className="docs-muted">
-              Spatial-пружины (<code>damping 0.6 / 0.8</code>) отвечают за перемещение, масштаб и поворот с выразительным overshoot. Effects-пружины (<code>damping 1.0</code>) отвечают за цвет, фон, обводку и прозрачность строго без overshoot.
-            </p>
+            <p className="docs-muted">{activeSchemeMeta.description}</p>
           </div>
           <div className="docs-row-wrap">
-            <div className="docs-segmented" role="group" aria-label="Motion Scheme">
-              <button
-                type="button"
-                className={`docs-segmented__btn ${motionScheme === 'expressive' ? 'is-active' : ''}`}
-                onClick={() => onMotionSchemeChange('expressive')}
-              >
-                M3 Expressive (Default)
-              </button>
-              <button
-                type="button"
-                className={`docs-segmented__btn ${motionScheme === 'standard' ? 'is-active' : ''}`}
-                onClick={() => onMotionSchemeChange('standard')}
-              >
-                M3 Standard
-              </button>
-            </div>
+            <SegmentedControl
+              options={SWK_MOTION_SCHEMES.map((scheme) => ({
+                id: scheme.id,
+                label: scheme.shortLabel,
+                title: scheme.description,
+              }))}
+              value={motionScheme}
+              onChange={onMotionSchemeChange}
+              ariaLabel="Motion Scheme"
+            />
             <Button size="small" variant="primary" icon="play_arrow" onClick={triggerAllRows}>
               Test All Springs
             </Button>
+          </div>
+        </div>
+
+        <div className="docs-panel">
+          <div className="docs-section-head">
+            <div>
+              <h3 className="docs-h3" style={{ marginBottom: 2 }}>
+                Live M3E Morph &amp; Cascade Sandbox ({activeSchemeMeta.label})
+              </h3>
+              <p className="docs-muted">
+                Зажмите кнопки для проверки морфинга фасок/углов, переключите связанную группу и откройте меню с каскадом и плавным exit.
+              </p>
+            </div>
+            <div className="docs-row-wrap">
+              <ButtonGroup>
+                <Button size="small" icon="shield" selected={groupSel === 'a'} onClick={() => setGroupSel('a')}>
+                  Safe
+                </Button>
+                <Button size="small" icon="bolt" selected={groupSel === 'b'} onClick={() => setGroupSel('b')}>
+                  Boost
+                </Button>
+                <Button size="small" variant="danger" icon="lock" selected={groupSel === 'c'} onClick={() => setGroupSel('c')}>
+                  Lock
+                </Button>
+              </ButtonGroup>
+              <Dropdown
+                mode="click"
+                position="bottom-right"
+                trigger={<Button size="small" variant="primary" icon="expand_more" iconPosition="right">Test Menu Cascade</Button>}
+                items={[
+                  { id: 'h1', type: 'header', label: 'M3E Sequence' },
+                  { id: '1', label: 'Spatial Fast Enter', icon: 'bolt', active: true, shortcut: '350ms' },
+                  { id: '2', label: 'Staggered Items', icon: 'layers', shortcut: '26ms' },
+                  { id: '3', label: 'Snappy Exit', icon: 'close', shortcut: '130ms' },
+                  { id: 'd1', type: 'divider' },
+                  { id: '4', label: 'Emergency Purge', icon: 'delete', danger: true },
+                ]}
+              />
+            </div>
           </div>
         </div>
 
@@ -181,7 +274,7 @@ export function TokensPage({
                         transition: `opacity ${tok.durationMs}ms ${tok.curve}, background-color ${tok.durationMs}ms ${tok.curve}`,
                       }}
                     >
-                      {active ? 'ζ = 1.0 · ZERO OVERSHOOT' : 'CLICK PLAY TO TEST'}
+                      {active ? `ζ = ${tok.damping} · ZERO OVERSHOOT` : 'CLICK PLAY TO TEST'}
                     </span>
                   )}
                 </div>
@@ -204,14 +297,16 @@ export function TokensPage({
 
         <CodeBlock
           tabs={[
-            { id: 'scss', label: 'SCSS (Web & S&box)', code: MOTION_SCSS_SNIPPET },
+            { id: 'scss', label: 'SCSS (Web & S&box :intro/:outro)', code: MOTION_SCSS_SNIPPET },
             { id: 'sbox', label: 'S&box C# (SwkSpring)', code: MOTION_SBOX_CSHARP_SNIPPET },
           ]}
         />
       </section>
 
       <section className="docs-section">
-        <h2 className="docs-h2">Semantic Tokens (текущая тема: {theme})</h2>
+        <h2 className="docs-h2">
+          Semantic Tokens (текущая палитра: {activePaletteMeta.name} · {colorMode})
+        </h2>
         <div className="docs-two-col">
           {SEMANTIC_TOKEN_GROUPS.map((group) => (
             <div key={group.group} className="docs-panel">

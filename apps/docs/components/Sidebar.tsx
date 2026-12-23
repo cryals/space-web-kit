@@ -4,7 +4,7 @@ import {
   COMPONENT_CATEGORIES,
   type CatalogItem,
 } from '@swk/design-system';
-import { Icon } from '@swk/components';
+import { Icon, usePresence } from '@swk/components';
 import { routeToPath, type AppRoute } from '../router';
 
 interface SidebarProps {
@@ -24,6 +24,8 @@ export function Sidebar({
 }: SidebarProps) {
   const [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
+  const backdropPresence = usePresence(mobileOpen, 'default');
+  const clearPresence = usePresence(Boolean(query), 'fast');
 
   const grouped = useMemo(() => {
     const filtered = COMPONENT_CATALOG.filter((item) => {
@@ -51,10 +53,15 @@ export function Sidebar({
 
   return (
     <>
-      {mobileOpen && (
+      {backdropPresence.mounted && (
         <div
-          className="docs-sidebar-backdrop"
-          onClick={onCloseMobile}
+          className={[
+            'docs-sidebar-backdrop',
+            backdropPresence.isExiting && 'swk-is-exiting',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={backdropPresence.isExiting ? undefined : onCloseMobile}
           aria-hidden="true"
         />
       )}
@@ -95,10 +102,15 @@ export function Sidebar({
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search components"
             />
-            {query && (
+            {clearPresence.mounted && (
               <button
                 type="button"
-                className="docs-search-box__clear"
+                className={[
+                  'docs-search-box__clear',
+                  clearPresence.isExiting && 'swk-is-exiting',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
               >

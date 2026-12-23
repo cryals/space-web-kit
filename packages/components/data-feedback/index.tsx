@@ -1,8 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Close } from '../actions';
 import { Icon, type SwkIconName } from '../icons';
+import {
+  getActiveMotionScheme,
+  getStaggerStyle,
+  useCollapsible,
+} from '../motion';
+import { getMotionExitMs } from '@swk/design-system';
 
-// 1. Alert
+// 1. Alert (M3E PR #102 spatial entrance + smooth Yoga-compatible collapse dismiss)
 export interface AlertProps {
   variant?: 'default' | 'primary' | 'success' | 'warning' | 'danger';
   title?: string;
@@ -31,27 +38,44 @@ export function Alert({
   className,
 }: AlertProps) {
   const [dismissed, setDismissed] = useState(false);
-  if (dismissed) return null;
+  const collapse = useCollapsible(!dismissed);
+
+  if (!collapse.mounted) return null;
 
   return (
     <div
-      role="alert"
-      className={['swk-alert', `swk-alert--${variant}`, className].filter(Boolean).join(' ')}
+      ref={collapse.containerRef}
+      style={collapse.style}
+      className={['swk-alert-collapse', collapse.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
     >
-      <Icon name={icon ?? ALERT_DEFAULT_ICONS[variant]} size={18} className="swk-alert__icon" />
-      <div className="swk-alert__content">
-        {title && <div className="swk-alert__title">{title}</div>}
-        <div className="swk-alert__body">{children}</div>
+      <div
+        role="alert"
+        className={[
+          'swk-alert',
+          `swk-alert--${variant}`,
+          collapse.isExiting && 'swk-is-exiting',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <Icon name={icon ?? ALERT_DEFAULT_ICONS[variant]} size={18} className="swk-alert__icon" />
+        <div className="swk-alert__content">
+          {title && <div className="swk-alert__title">{title}</div>}
+          <div className="swk-alert__body">{children}</div>
+        </div>
+        {closable && (
+          <Close
+            size="small"
+            onClick={() => {
+              setDismissed(true);
+              onClose?.();
+            }}
+          />
+        )}
       </div>
-      {closable && (
-        <Close
-          size="small"
-          onClick={() => {
-            setDismissed(true);
-            onClose?.();
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -132,7 +156,7 @@ export function Label({
   );
 }
 
-// 4. Notification (interactive toast item + stack container)
+// 4. Notification (Position-aware directional M3E enter + smooth exit before dismiss)
 export interface NotificationItem {
   id: string;
   title?: string;
@@ -147,6 +171,53 @@ export interface NotificationStackProps {
   className?: string;
 }
 
+function NotificationToast({
+  item,
+  position,
+  onDismiss,
+}: {
+  item: NotificationItem;
+  position: NonNullable<NotificationStackProps['position']>;
+  onDismiss: (id: string) => void;
+}) {
+  const [exiting, setExiting] = useState(false);
+  const variant = item.variant ?? 'default';
+
+  const handleDismiss = () => {
+    if (exiting) return;
+    const exitMs = getMotionExitMs('default', getActiveMotionScheme());
+    if (exitMs <= 0) {
+      onDismiss(item.id);
+      return;
+    }
+    setExiting(true);
+    window.setTimeout(() => {
+      onDismiss(item.id);
+    }, exitMs);
+  };
+
+  return (
+    <div
+      className={[
+        'swk-notify',
+        `swk-notify--${variant}`,
+        `swk-notify--pos-${position}`,
+        exiting && 'swk-is-exiting',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      role="status"
+    >
+      <Icon name={ALERT_DEFAULT_ICONS[variant]} size={17} className="swk-notify__icon" />
+      <div className="swk-notify__body">
+        {item.title && <div className="swk-notify__title">{item.title}</div>}
+        <div className="swk-notify__msg">{item.message}</div>
+      </div>
+      <Close size="small" onClick={handleDismiss} />
+    </div>
+  );
+}
+
 export function NotificationStack({
   items,
   position = 'inline',
@@ -155,27 +226,28 @@ export function NotificationStack({
 }: NotificationStackProps) {
   if (items.length === 0) return null;
 
-  return (
+  const stackNode = (
     <div
       className={['swk-notify-stack', `swk-notify-stack--${position}`, className]
         .filter(Boolean)
         .join(' ')}
     >
-      {items.map((item) => {
-        const variant = item.variant ?? 'default';
-        return (
-          <div key={item.id} className={`swk-notify swk-notify--${variant}`} role="status">
-            <Icon name={ALERT_DEFAULT_ICONS[variant]} size={17} className="swk-notify__icon" />
-            <div className="swk-notify__body">
-              {item.title && <div className="swk-notify__title">{item.title}</div>}
-              <div className="swk-notify__msg">{item.message}</div>
-            </div>
-            <Close size="small" onClick={() => onDismiss(item.id)} />
-          </div>
-        );
-      })}
+      {items.map((item) => (
+        <NotificationToast
+          key={item.id}
+          item={item}
+          position={position}
+          onDismiss={onDismiss}
+        />
+      ))}
     </div>
   );
+
+  if (position !== 'inline' && typeof document !== 'undefined') {
+    return createPortal(stackNode, document.body);
+  }
+
+  return stackNode;
 }
 
 // 5. Placeholder
@@ -270,7 +342,7 @@ export function Spinner({ size = 'medium', label, className }: SpinnerProps) {
   );
 }
 
-// 8. Countdown (real ticking countdown)
+// 8. Countdown (real ticking countdown with subtle M3E digit tick settle)
 export interface CountdownProps {
   initialSeconds?: number;
   running?: boolean;
@@ -320,7 +392,9 @@ export function Countdown({
       {blocks.map((b, idx) => (
         <div key={b.label} className="swk-countdown__item">
           <div className="swk-countdown__cell">
-            <span className="swk-countdown__num">{b.value}</span>
+            <span key={b.value} className="swk-countdown__num">
+              {b.value}
+            </span>
             <span className="swk-countdown__unit">{b.label}</span>
           </div>
           {idx < blocks.length - 1 && <span className="swk-countdown__sep">{separator}</span>}
@@ -330,7 +404,7 @@ export function Countdown({
   );
 }
 
-// 9. Table (dense TGUI/SS14 table with sorting & selection)
+// 9. Table (dense TGUI/SS14 table with M3E smooth row highlights & rotating sort arrow)
 export interface TableColumn<T> {
   key: keyof T & string;
   header: string;
@@ -400,31 +474,36 @@ export function Table<T extends { id: string }>({
       >
         <thead>
           <tr>
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                style={{ textAlign: col.align ?? 'left' }}
-                className={col.sortable ? 'is-sortable' : undefined}
-                onClick={col.sortable ? () => handleSort(col.key) : undefined}
-              >
-                <span className="swk-table__th-inner">
-                  <span>{col.header}</span>
-                  {col.sortable && (
-                    <Icon
-                      name={
-                        sortKey === col.key
-                          ? sortDir === 'asc'
-                            ? 'arrow_upward'
-                            : 'arrow_downward'
-                          : 'expand_more'
-                      }
-                      size={14}
-                      className="swk-table__sort-icon"
-                    />
-                  )}
-                </span>
-              </th>
-            ))}
+            {columns.map((col) => {
+              const isSorted = sortKey === col.key;
+              return (
+                <th
+                  key={col.key}
+                  style={{ textAlign: col.align ?? 'left' }}
+                  className={[col.sortable && 'is-sortable', isSorted && 'is-sorted']
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={col.sortable ? () => handleSort(col.key) : undefined}
+                >
+                  <span className="swk-table__th-inner">
+                    <span>{col.header}</span>
+                    {col.sortable && (
+                      <Icon
+                        name="arrow_downward"
+                        size={14}
+                        className={[
+                          'swk-table__sort-icon',
+                          isSorted && 'is-active',
+                          isSorted && sortDir === 'asc' && 'is-asc',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      />
+                    )}
+                  </span>
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
@@ -452,7 +531,25 @@ export function Table<T extends { id: string }>({
   );
 }
 
-// 10. Accordion (UIkit single / multiple / collapsible: false + default & separated styles)
+// Internal Yoga Flexbox-compatible smooth collapsible panel for Accordion
+function AccordionPanel({ open, children }: { open: boolean; children: ReactNode }) {
+  const collapse = useCollapsible(open);
+  if (!collapse.mounted) return null;
+
+  return (
+    <div
+      ref={collapse.containerRef}
+      style={collapse.style}
+      className={['swk-accordion__collapse', collapse.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div className="swk-accordion__panel">{children}</div>
+    </div>
+  );
+}
+
+// 10. Accordion (UIkit single / multiple / collapsible: false + M3E smooth expand & collapse)
 export interface AccordionItem {
   id: string;
   title: string;
@@ -521,7 +618,7 @@ export function Accordion({
                 />
               </span>
             </button>
-            {isOpen && <div className="swk-accordion__panel">{item.content}</div>}
+            <AccordionPanel open={isOpen}>{item.content}</AccordionPanel>
           </div>
         );
       })}
@@ -529,7 +626,7 @@ export function Accordion({
   );
 }
 
-// 11. Filter (interactive category filter + sort)
+// 11. Filter (interactive category filter + sort with M3E staggered card choreography)
 export interface FilterItem {
   id: string;
   title: string;
@@ -592,8 +689,12 @@ export function Filter({ items, categories, className }: FilterProps) {
       </div>
 
       <div className="swk-filter__grid">
-        {visible.map((item) => (
-          <div key={item.id} className="swk-filter__card">
+        {visible.map((item, idx) => (
+          <div
+            key={`${activeCategory}-${sortBy}-${item.id}`}
+            style={getStaggerStyle(idx)}
+            className="swk-filter__card"
+          >
             <div className="swk-filter__card-head">
               <strong>{item.title}</strong>
               <Label variant="primary">{item.category}</Label>
@@ -606,7 +707,7 @@ export function Filter({ items, categories, className }: FilterProps) {
   );
 }
 
-// 12. Sortable (real HTML5 drag-and-drop + keyboard move buttons)
+// 12. Sortable (drag-and-drop + keyboard move buttons with M3E lift & reorder settle)
 export interface SortableItem {
   id: string;
   label: string;
@@ -623,6 +724,7 @@ export function Sortable({ items: initialItems, onChange, className }: SortableP
   const [list, setList] = useState<SortableItem[]>(initialItems);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [movedId, setMovedId] = useState<string | null>(null);
 
   const reorder = (from: number, to: number) => {
     if (from === to || to < 0 || to >= list.length) return;
@@ -630,6 +732,8 @@ export function Sortable({ items: initialItems, onChange, className }: SortableP
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
     setList(next);
+    setMovedId(moved.id);
+    window.setTimeout(() => setMovedId((curr) => (curr === moved.id ? null : curr)), 380);
     onChange?.(next);
   };
 
@@ -658,6 +762,7 @@ export function Sortable({ items: initialItems, onChange, className }: SortableP
             'swk-sortable__item',
             dragIndex === idx && 'is-dragging',
             overIndex === idx && dragIndex !== idx && 'is-over',
+            movedId === item.id && 'is-just-moved',
           ]
             .filter(Boolean)
             .join(' ')}

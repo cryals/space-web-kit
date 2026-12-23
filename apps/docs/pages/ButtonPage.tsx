@@ -134,7 +134,7 @@ export function ButtonPage({ viewport }: ButtonPageProps) {
 
       <PreviewStage
         title="Interactive Playground"
-        description="Меняйте свойства справа, нажимайте кнопку, переключайте геометрию (SS14 Chamfer / TGUI Sharp) и тему в верхней панели."
+        description="Меняйте свойства справа, нажимайте кнопку, переключайте геометрию (Chamfer / Sharp) и палитру в верхней панели."
         viewport={viewport}
         codeTabs={playgroundCodeTabs}
         footer={

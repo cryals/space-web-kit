@@ -1,53 +1,93 @@
 import type { MouseEvent } from 'react';
 import {
   COMPONENT_CATALOG,
-  SWK_THEMES,
+  SWK_MOTION_SCHEMES,
+  SWK_PALETTES,
+  type SwkColorMode,
+  type SwkMotionScheme,
+  type SwkPaletteId,
   type SwkShapeMode,
-  type SwkThemeId,
 } from '@swk/design-system';
 import { Icon } from '@swk/components';
 import { routeToPath, type AppRoute } from '../router';
 import type { ViewportPreset } from './PreviewStage';
+import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 interface TopbarProps {
   route: AppRoute;
   onNavigate: (route: AppRoute) => void;
-  theme: SwkThemeId;
-  onThemeChange: (theme: SwkThemeId) => void;
+  palette: SwkPaletteId;
+  onPaletteChange: (palette: SwkPaletteId) => void;
+  colorMode: SwkColorMode;
+  onColorModeChange: (mode: SwkColorMode) => void;
   shape: SwkShapeMode;
   onShapeChange: (shape: SwkShapeMode) => void;
+  motionScheme: SwkMotionScheme;
+  onMotionSchemeChange: (scheme: SwkMotionScheme) => void;
   viewport: ViewportPreset;
   onViewportChange: (viewport: ViewportPreset) => void;
   mobileNavOpen: boolean;
   onToggleMobileNav: () => void;
 }
 
-const VIEWPORTS: { id: ViewportPreset; label: string }[] = [
+const VIEWPORT_OPTIONS: readonly SegmentedOption<ViewportPreset>[] = [
   { id: 'full', label: 'Full' },
   { id: '1024', label: '1024' },
   { id: '768', label: '768' },
   { id: '390', label: '390' },
 ];
 
-const SHORT_THEME_LABELS: Record<SwkThemeId, string> = {
-  nanotrasen: 'SS14 Navy',
-  'ss14-system': 'SS14 Cyan',
-  'light-neutral': 'Light',
+const SHAPE_OPTIONS: readonly SegmentedOption<SwkShapeMode>[] = [
+  { id: 'nano', label: 'Chamfer' },
+  { id: 'tgui', label: 'Sharp' },
+];
+
+const COMPACT_MOTION_LABELS: Record<SwkMotionScheme, string> = {
+  expressive: 'M3E',
+  standard: 'Std',
+  reduced: 'Red',
+  off: 'Off',
 };
+
+const MOTION_OPTIONS: readonly SegmentedOption<SwkMotionScheme>[] = SWK_MOTION_SCHEMES.map(
+  (m) => ({
+    id: m.id,
+    label: COMPACT_MOTION_LABELS[m.id],
+    title: m.description,
+  })
+);
+
+const PALETTE_OPTIONS: readonly SegmentedOption<SwkPaletteId>[] = SWK_PALETTES.map((p) => ({
+  id: p.id,
+  label: (
+    <>
+      <span
+        className="docs-swatch-dot"
+        style={{ backgroundColor: p.swatches.primary }}
+      />
+      <span>{p.name}</span>
+    </>
+  ),
+}));
 
 export function Topbar({
   route,
   onNavigate,
-  theme,
-  onThemeChange,
+  palette,
+  onPaletteChange,
+  colorMode,
+  onColorModeChange,
   shape,
   onShapeChange,
+  motionScheme,
+  onMotionSchemeChange,
   viewport,
   onViewportChange,
   mobileNavOpen,
   onToggleMobileNav,
 }: TopbarProps) {
   const isDocs = route.type !== 'home';
+  const activePalette = SWK_PALETTES.find((p) => p.id === palette) ?? SWK_PALETTES[0];
 
   const navLink = (target: AppRoute) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -109,23 +149,23 @@ export function Topbar({
       </div>
 
       <div className="docs-topbar__right">
+        <div className="docs-toolbar-group docs-toolbar-group--motion" title="M3E Motion Profile">
+          <Icon name="bolt" size={14} className="docs-toolbar-icon" />
+          <SegmentedControl
+            options={MOTION_OPTIONS}
+            value={motionScheme}
+            onChange={onMotionSchemeChange}
+            ariaLabel="Motion Profile"
+          />
+        </div>
+
         <div className="docs-toolbar-group docs-toolbar-group--shape" title="Surface Geometry">
-          <div className="docs-segmented">
-            <button
-              type="button"
-              className={`docs-segmented__btn ${shape === 'nano' ? 'is-active' : ''}`}
-              onClick={() => onShapeChange('nano')}
-            >
-              SS14 Chamfer
-            </button>
-            <button
-              type="button"
-              className={`docs-segmented__btn ${shape === 'tgui' ? 'is-active' : ''}`}
-              onClick={() => onShapeChange('tgui')}
-            >
-              TGUI Sharp
-            </button>
-          </div>
+          <SegmentedControl
+            options={SHAPE_OPTIONS}
+            value={shape}
+            onChange={onShapeChange}
+            ariaLabel="Surface Geometry"
+          />
         </div>
 
         {isDocs && (
@@ -134,62 +174,51 @@ export function Topbar({
             title="Preview Viewport Width"
           >
             <Icon name="desktop_windows" size={15} className="docs-toolbar-icon" />
-            <div className="docs-segmented">
-              {VIEWPORTS.map((vp) => (
-                <button
-                  key={vp.id}
-                  type="button"
-                  className={`docs-segmented__btn ${viewport === vp.id ? 'is-active' : ''}`}
-                  onClick={() => onViewportChange(vp.id)}
-                >
-                  {vp.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              options={VIEWPORT_OPTIONS}
+              value={viewport}
+              onChange={onViewportChange}
+              ariaLabel="Preview Viewport Width"
+            />
           </div>
         )}
 
-        <div className="docs-toolbar-group docs-toolbar-group--theme" title="Theme">
-          <Icon
-            name={theme === 'light-neutral' ? 'light_mode' : 'dark_mode'}
-            size={15}
-            className="docs-toolbar-icon"
+        <div className="docs-toolbar-group docs-toolbar-group--theme" title="Palette & Color Mode">
+          <SegmentedControl
+            options={PALETTE_OPTIONS}
+            value={palette}
+            onChange={onPaletteChange}
+            ariaLabel="Palette"
+            className="docs-theme-pills"
           />
-          <div className="docs-segmented docs-theme-pills">
-            {SWK_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`docs-segmented__btn ${theme === t.id ? 'is-active' : ''}`}
-                onClick={() => onThemeChange(t.id)}
-              >
-                <span
-                  className="docs-swatch-dot"
-                  style={{ backgroundColor: t.swatches.primary }}
-                />
-                <span>{SHORT_THEME_LABELS[t.id]}</span>
-              </button>
-            ))}
-          </div>
 
           <button
             type="button"
             className="docs-theme-cycle-btn"
-            aria-label="Switch theme"
+            aria-label="Switch palette"
             onClick={() => {
-              const idx = SWK_THEMES.findIndex((t) => t.id === theme);
-              const next = SWK_THEMES[(idx + 1) % SWK_THEMES.length];
-              onThemeChange(next.id);
+              const idx = SWK_PALETTES.findIndex((p) => p.id === palette);
+              const next = SWK_PALETTES[(idx + 1) % SWK_PALETTES.length];
+              onPaletteChange(next.id);
             }}
           >
             <span
               className="docs-swatch-dot"
-              style={{
-                backgroundColor:
-                  SWK_THEMES.find((t) => t.id === theme)?.swatches.primary,
-              }}
+              style={{ backgroundColor: activePalette.swatches.primary }}
             />
-            <span>{SHORT_THEME_LABELS[theme]}</span>
+            <span>{activePalette.name}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`docs-mode-toggle ${colorMode === 'light' ? 'is-light' : 'is-dark'}`}
+            aria-label={colorMode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={colorMode === 'dark' ? 'Переключить на светлую тему' : 'Переключить на темную тему'}
+            onClick={() => onColorModeChange(colorMode === 'dark' ? 'light' : 'dark')}
+          >
+            <span key={colorMode} className="docs-mode-toggle__icon">
+              <Icon name={colorMode === 'dark' ? 'dark_mode' : 'light_mode'} size={16} />
+            </span>
           </button>
         </div>
       </div>

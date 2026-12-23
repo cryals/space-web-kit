@@ -12,6 +12,7 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
@@ -20,8 +21,10 @@
     transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
   }
 
-  &:hover:not(:disabled) .swk-icon {
-    transform: rotate(90deg);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) .swk-icon {
+      transform: rotate(90deg);
+    }
   }
 
   &--small {
@@ -48,7 +51,8 @@
   &:active:not(:disabled) {
     background-color: var(--swk-danger);
     color: var(--swk-text-on-accent);
-    transform: scale(0.88);
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
   }
 
   &:focus-visible {
@@ -67,7 +71,23 @@
   gap: 4px;
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-link__ext-icon {
+    transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .swk-link__ext-icon {
+      transform: translate(var(--swk-motion-icon-nudge, 2px), calc(var(--swk-motion-icon-nudge, 2px) * -1));
+    }
+  }
+
+  &:active {
+    transform: scale(var(--swk-motion-press-scale, 0.945));
+  }
 
   &--default {
     color: var(--swk-link-text);
@@ -121,21 +141,23 @@
 .swk-toggle {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
-@keyframes swk-m3-toggle-spatial {
-  from {
-    transform: translateY(-6px) scale(0.97);
-  }
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
+.swk-toggle__collapse {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  transition:
+    height var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-@keyframes swk-m3-toggle-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  &.swk-is-exiting {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      height var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve),
+      opacity var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve);
+  }
 }
 
 .swk-toggle__content {
@@ -143,9 +165,16 @@
   border: 1px solid var(--swk-border-default);
   border-radius: var(--swk-control-radius, 2px);
   background-color: var(--swk-bg-surface);
+  transform-origin: top center;
   animation:
-    swk-m3-toggle-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-m3-toggle-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  .swk-toggle__collapse.swk-is-exiting & {
+    animation:
+      swk-m3-surface-out-down var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 .swk-totop {
@@ -165,17 +194,29 @@
   cursor: pointer;
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
     border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  &:hover {
-    background-color: var(--swk-default-hover);
-    border-color: var(--swk-default-border-hover);
-    transform: translateY(-2px);
+  .swk-totop__icon {
+    transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--swk-default-hover);
+      border-color: var(--swk-default-border-hover);
+      transform: translateY(var(--swk-motion-card-lift, -3px));
+
+      .swk-totop__icon {
+        transform: translateY(calc(var(--swk-motion-icon-nudge, 2px) * -1));
+      }
+    }
   }
 
   &:active {
-    transform: scale(0.94) translateY(0);
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale, 0.945)) translateY(0);
   }
 
   &:focus-visible {

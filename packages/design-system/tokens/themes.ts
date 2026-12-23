@@ -1,12 +1,15 @@
 export type SwkShapeMode = 'nano' | 'tgui';
 
-export type SwkThemeId = 'nanotrasen' | 'ss14-system' | 'light-neutral';
+export type SwkColorMode = 'dark' | 'light';
 
-export interface SwkThemeMeta {
-  id: SwkThemeId;
+export type SwkPaletteId = 'nanotrasen' | 'ss14-system';
+
+export type SwkThemeId = SwkPaletteId | 'light-neutral';
+
+export interface SwkPaletteMeta {
+  id: SwkPaletteId;
   name: string;
   origin: string;
-  mode: 'dark' | 'light';
   description: string;
   swatches: {
     canvas: string;
@@ -16,16 +19,23 @@ export interface SwkThemeMeta {
     danger: string;
     accent: string;
   };
+  lightSwatches: {
+    canvas: string;
+    surface: string;
+    primary: string;
+    secondary: string;
+    danger: string;
+    accent: string;
+  };
 }
 
-export const SWK_THEMES: readonly SwkThemeMeta[] = [
+export const SWK_PALETTES: readonly SwkPaletteMeta[] = [
   {
     id: 'nanotrasen',
-    name: 'SS14 Nanotrasen',
+    name: 'Navy',
     origin: 'SS14 NanotrasenStylesheet (Default)',
-    mode: 'dark',
     description:
-      'Базовая цветовая палитра SPACE-WEB-KIT из Space Station 14: Navy (#4b5076), Cyan-Slate (#384e60), Green (#367843), Red (#a82428) и Gold (#a88b5e).',
+      'Глубокая палитра Navy (#4b5076), Cyan-Slate (#384e60), Green (#367843), Red (#a82428) и Gold (#a88b5e) в темном и светлом режимах.',
     swatches: {
       canvas: '#13151d',
       surface: '#1a1d27',
@@ -34,14 +44,21 @@ export const SWK_THEMES: readonly SwkThemeMeta[] = [
       danger: '#a82428',
       accent: '#a88b5e',
     },
+    lightSwatches: {
+      canvas: '#f3f5f8',
+      surface: '#ffffff',
+      primary: '#484d75',
+      secondary: '#384e60',
+      danger: '#b42225',
+      accent: '#8f7448',
+    },
   },
   {
     id: 'ss14-system',
-    name: 'SS14 System',
+    name: 'Cyan',
     origin: 'SS14 SystemStylesheet',
-    mode: 'dark',
     description:
-      'Системная палитра SS14: Cyan (#3b5568), Neutral (#43474d), Green (#367843), Red (#a82428) и Maroon (#9b2236).',
+      'Системная палитра Cyan (#3b5568), Slate (#43474d), Green (#367843), Red (#a82428) и Maroon (#9b2236) в темном и светлом режимах.',
     swatches: {
       canvas: '#131619',
       surface: '#1a1e23',
@@ -50,22 +67,43 @@ export const SWK_THEMES: readonly SwkThemeMeta[] = [
       danger: '#a82428',
       accent: '#9b2236',
     },
+    lightSwatches: {
+      canvas: '#f1f5f7',
+      surface: '#ffffff',
+      primary: '#2d5d73',
+      secondary: '#434c54',
+      danger: '#b42225',
+      accent: '#9b2236',
+    },
+  },
+] as const;
+
+export interface SwkThemeMeta {
+  id: SwkThemeId;
+  name: string;
+  origin: string;
+  mode: SwkColorMode;
+  description: string;
+  swatches: SwkPaletteMeta['swatches'];
+}
+
+// Backwards-compatible list for consumers referencing SWK_THEMES
+export const SWK_THEMES: readonly SwkThemeMeta[] = [
+  {
+    id: 'nanotrasen',
+    name: 'Navy',
+    origin: SWK_PALETTES[0].origin,
+    mode: 'dark',
+    description: SWK_PALETTES[0].description,
+    swatches: SWK_PALETTES[0].swatches,
   },
   {
-    id: 'light-neutral',
-    name: 'Light Neutral',
-    origin: 'Light Contrast Check',
-    mode: 'light',
-    description:
-      'Светлая проверочная тема для контроля читаемости и контрастности компонентов.',
-    swatches: {
-      canvas: '#f3f5f8',
-      surface: '#ffffff',
-      primary: '#484d75',
-      secondary: '#384e60',
-      danger: '#b42225',
-      accent: '#8f7448',
-    },
+    id: 'ss14-system',
+    name: 'Cyan',
+    origin: SWK_PALETTES[1].origin,
+    mode: 'dark',
+    description: SWK_PALETTES[1].description,
+    swatches: SWK_PALETTES[1].swatches,
   },
 ] as const;
 

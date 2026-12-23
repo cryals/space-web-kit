@@ -1,3 +1,4 @@
+export * from './motion';
 export * from './icons';
 export * from './button';
 export * from './actions';

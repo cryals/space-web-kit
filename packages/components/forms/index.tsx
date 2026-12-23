@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Button } from '../button';
 import { Icon, type SwkIconName } from '../icons';
+import { getStaggerStyle, usePresence } from '../motion';
 
 // 1. FormField
 export interface FormFieldProps {
@@ -146,7 +147,7 @@ export function Textarea({
   );
 }
 
-// 4. Select — Custom SS14 OptionButton (no ugly OS dropdown popup or double arrows)
+// 4. Select — Custom SS14 OptionButton (M3E enter/exit presence, single rotating arrow, staggered options)
 export interface SelectOption {
   value: string;
   label: string;
@@ -173,6 +174,7 @@ export function Select({
 }: SelectProps) {
   const [internal, setInternal] = useState(defaultValue ?? options[0]?.value ?? '');
   const [open, setOpen] = useState(false);
+  const presence = usePresence(open, 'fast');
   const rootRef = useRef<HTMLDivElement>(null);
 
   const currentVal = controlledValue ?? internal;
@@ -224,24 +226,32 @@ export function Select({
         onClick={() => !disabled && setOpen((o) => !o)}
       >
         <span className="swk-select__value">{activeOption?.label ?? ''}</span>
-        <Icon name={open ? 'expand_less' : 'expand_more'} size={16} className="swk-select__arrow" />
+        <Icon name="expand_more" size={16} className="swk-select__arrow" />
       </button>
 
-      {open && (
-        <div className="swk-select__menu" role="listbox">
-          {options.map((opt) => (
+      {presence.mounted && (
+        <div
+          className={['swk-select__menu', presence.isExiting && 'swk-is-exiting']
+            .filter(Boolean)
+            .join(' ')}
+          role="listbox"
+        >
+          {options.map((opt, idx) => (
             <button
               key={opt.value}
               type="button"
               role="option"
               aria-selected={opt.value === currentVal}
+              style={getStaggerStyle(idx)}
               className={['swk-select__option', opt.value === currentVal && 'is-selected']
                 .filter(Boolean)
                 .join(' ')}
               onClick={() => pick(opt.value)}
             >
               <span>{opt.label}</span>
-              {opt.value === currentVal && <Icon name="check" size={14} />}
+              {opt.value === currentVal && (
+                <Icon name="check" size={14} className="swk-select__check" />
+              )}
             </button>
           ))}
         </div>
@@ -250,7 +260,7 @@ export function Select({
   );
 }
 
-// 5. Checkbox — Authentic SS14 Checkbox (Navy box + Gold sharp checkmark from checkbox_checked.svg)
+// 5. Checkbox — Authentic SS14 Checkbox (Always-mounted mark for smooth bidirectional M3E spring!)
 export interface CheckboxProps {
   label: string;
   checked?: boolean;
@@ -293,14 +303,14 @@ export function Checkbox({
         onChange={(e) => handleChange(e.target.checked)}
       />
       <span className="swk-check__box" aria-hidden="true">
-        {isChecked && <Icon name="check" size={14} weight={600} className="swk-check__mark" />}
+        <Icon name="check" size={14} weight={600} className="swk-check__mark" />
       </span>
       <span className="swk-check__label">{label}</span>
     </label>
   );
 }
 
-// 6. Radio — Custom SS14 Geometric Radio (Navy rim + Gold core pip)
+// 6. Radio — Custom SS14 Geometric Radio (Bidirectional M3E spring pip)
 export interface RadioProps {
   name: string;
   value: string;
@@ -331,14 +341,14 @@ export function Radio({ name, value, label, checked = false, disabled = false, o
         onChange={() => !disabled && onChange?.(value)}
       />
       <span className="swk-radio__box" aria-hidden="true">
-        {checked && <span className="swk-radio__pip" />}
+        <span className="swk-radio__pip" />
       </span>
       <span className="swk-radio__label">{label}</span>
     </label>
   );
 }
 
-// 7. Range — Authentic SS14 (SliderSheetlet + slider_fill/outline/grabber.svg) × TGUI Draggable Bar Slider!
+// 7. Range — Authentic SS14 × TGUI Draggable Bar Slider (1:1 live drag, M3E spatial spring on track click / keys)
 export interface RangeProps {
   value: number;
   min?: number;
@@ -450,7 +460,6 @@ export function Range({
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
     >
-      {/* Clipped SS14 chamfered track surface & fill bar */}
       <div className="swk-slider-input__inner">
         <div
           className="swk-slider-input__fill"
@@ -459,7 +468,6 @@ export function Range({
         <span className="swk-slider-input__value">{displayValue}</span>
       </div>
 
-      {/* SS14 angular chamfered grabber handle (slider_grabber.svg) */}
       <div
         className="swk-slider-input__grabber"
         style={{ left: `calc(${pct}% - ${pct * 0.14}px)` }}
@@ -469,7 +477,7 @@ export function Range({
   );
 }
 
-// 8. Search
+// 8. Search (M3E focus transition + presence-animated clear button)
 export interface SearchProps {
   value?: string;
   placeholder?: string;
@@ -489,6 +497,7 @@ export function Search({
 }: SearchProps) {
   const [internal, setInternal] = useState('');
   const val = controlledValue ?? internal;
+  const clearPresence = usePresence(Boolean(val), 'fast');
 
   const update = (next: string) => {
     if (controlledValue === undefined) setInternal(next);
@@ -511,10 +520,12 @@ export function Search({
         placeholder={placeholder}
         onChange={(e) => update(e.target.value)}
       />
-      {val && (
+      {clearPresence.mounted && (
         <button
           type="button"
-          className="swk-search__clear"
+          className={['swk-search__clear', clearPresence.isExiting && 'swk-is-exiting']
+            .filter(Boolean)
+            .join(' ')}
           aria-label="Clear search"
           onClick={() => update('')}
         >
@@ -525,7 +536,7 @@ export function Search({
   );
 }
 
-// 9. Upload
+// 9. Upload (M3E drag-over spring + staggered uploaded file list)
 export interface UploadProps {
   accept?: string;
   multiple?: boolean;
@@ -591,7 +602,7 @@ export function Upload({
       {files.length > 0 && (
         <ul className="swk-upload__list">
           {files.map((f, i) => (
-            <li key={i}>
+            <li key={`${f.name}-${i}`} style={getStaggerStyle(i)}>
               <span>{f.name}</span>
               <code>{Math.max(1, Math.round(f.size / 1024))} KB</code>
             </li>

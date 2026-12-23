@@ -471,6 +471,7 @@ export function Inverse({ mode = 'light', children, className }: InverseProps) {
   return (
     <div
       data-swk-theme={mode === 'light' ? 'light-neutral' : 'nanotrasen'}
+      data-swk-mode={mode}
       className={['swk-inverse', className].filter(Boolean).join(' ')}
     >
       {children}

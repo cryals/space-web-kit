@@ -5,12 +5,185 @@ $topbar-height: 52px;
 $sidebar-width: 268px;
 
 .docs-shell {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--swk-bg-canvas);
   color: var(--swk-text-primary);
   overflow-x: clip;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+}
+
+// =========================================================================
+// Tactical Boot Skeleton Overlay (z-index: -1 inside isolated .docs-shell ->
+// renders directly in the background behind the appearing shell, cards & buttons!)
+// =========================================================================
+.docs-boot-skeleton {
+  position: fixed;
+  inset: $topbar-height 0 0 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: transparent;
+
+  &.is-exiting {
+    animation: swk-m3-skeleton-exit var(--swk-motion-effects-slow-duration) var(--swk-motion-effects-default-curve) forwards;
+  }
+}
+
+.docs-boot-skeleton__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(91, 97, 142, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 97, 142, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.docs-boot-skeleton__shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(130, 142, 200, 0.08) 48%,
+    rgba(168, 139, 94, 0.06) 52%,
+    transparent 70%
+  );
+  animation: swk-m3-skeleton-sweep 760ms var(--swk-motion-effects-default-curve) infinite;
+}
+
+.docs-boot-skeleton__docs-wire {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.docs-boot-skeleton__sidebar {
+  width: $sidebar-width;
+  padding: 16px 14px;
+  border-right: 1px solid var(--swk-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+
+  @media (max-width: 1180px) {
+    width: 240px;
+  }
+
+  @media (max-width: 960px) {
+    display: none;
+  }
+}
+
+.docs-boot-skeleton__content {
+  flex: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.docs-boot-skeleton__home-wire {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 64px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 44px;
+
+  @media (max-width: 1120px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.docs-boot-skeleton__home-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.docs-boot-skeleton__home-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.docs-boot-skeleton__bar,
+.docs-boot-skeleton__chip,
+.docs-boot-skeleton__card {
+  display: block;
+  border-radius: var(--swk-radius-sm);
+  border: 1px solid var(--swk-border-subtle);
+  background-color: var(--swk-bg-surface);
+  animation: swk-m3-skeleton-pulse 900ms ease-in-out infinite;
+}
+
+.docs-boot-skeleton__bar {
+  height: 16px;
+  width: 78%;
+
+  &--search {
+    height: 32px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  &--sm {
+    height: 11px;
+    width: 44%;
+    margin-top: 8px;
+  }
+
+  &--md {
+    width: 62%;
+  }
+
+  &--title {
+    height: 28px;
+    width: 38%;
+  }
+
+  &--hero {
+    height: 54px;
+    width: 88%;
+  }
+
+  &--lead {
+    height: 18px;
+    width: 68%;
+  }
+}
+
+.docs-boot-skeleton__card {
+  height: 170px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.docs-boot-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.docs-boot-skeleton__chip {
+  height: 30px;
+  width: 96px;
+
+  &--lg {
+    height: 38px;
+    width: 144px;
+  }
 }
 
 // Topbar
@@ -26,6 +199,10 @@ $sidebar-width: 268px;
   gap: 12px;
   background-color: var(--swk-bg-surface);
   border-bottom: 1px solid var(--swk-border-subtle);
+  animation: swk-m3-topbar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-topbar__left,
@@ -49,9 +226,20 @@ $sidebar-width: 268px;
   color: var(--swk-text-primary);
   cursor: pointer;
   flex-shrink: 0;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     border-color: var(--swk-border-strong);
+    background-color: var(--swk-bg-subtle);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
   }
 }
 
@@ -127,10 +315,21 @@ $sidebar-width: 268px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     color: var(--swk-text-primary);
     background-color: var(--swk-bg-subtle);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &.is-active {
@@ -151,6 +350,13 @@ $sidebar-width: 268px;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+
+  @for $i from 1 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: calc(60ms + #{($i - 1)} * var(--swk-motion-stagger-step, 26ms));
+    }
+  }
 }
 
 .docs-toolbar-icon {
@@ -159,6 +365,7 @@ $sidebar-width: 268px;
 }
 
 .docs-segmented {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 2px;
@@ -166,9 +373,41 @@ $sidebar-width: 268px;
   background-color: var(--swk-bg-inset);
   border: 1px solid var(--swk-border-subtle);
   gap: 2px;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+
+  &.has-indicator .docs-segmented__btn.is-active {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+.docs-segmented__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--swk-bg-elevated);
+  border: 1px solid var(--swk-border-default);
+  border-radius: min(var(--swk-motion-morph-radius-selected, 5px), 4px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+
+  &.is-animated {
+    transition:
+      transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      width var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      height var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+      border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+      opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
 }
 
 .docs-segmented__btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -182,15 +421,27 @@ $sidebar-width: 268px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     color: var(--swk-text-primary);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &.is-active {
     background-color: var(--swk-bg-elevated);
     color: var(--swk-text-primary);
     border-color: var(--swk-border-default);
+    border-radius: min(var(--swk-motion-morph-radius-selected, 5px), 4px);
   }
 }
 
@@ -208,12 +459,66 @@ $sidebar-width: 268px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
+  }
 
   &:focus-visible {
     outline: none;
     border-color: var(--swk-focus-border);
     box-shadow: 0 0 0 2px var(--swk-focus-halo);
   }
+}
+
+.docs-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--swk-radius-sm);
+  border: 1px solid var(--swk-border-default);
+  background-color: var(--swk-bg-elevated);
+  color: var(--swk-text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:hover {
+    border-color: var(--swk-border-strong);
+    background-color: var(--swk-bg-subtle);
+    color: var(--swk-highlight-border);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--swk-focus-border);
+    box-shadow: 0 0 0 2px var(--swk-focus-halo);
+  }
+}
+
+.docs-mode-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: swk-m3-icon-swap var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
 }
 
 .docs-dir-chip {
@@ -225,11 +530,22 @@ $sidebar-width: 268px;
   color: var(--swk-text-secondary);
   font-size: 12px;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     border-color: var(--swk-primary-border);
     color: var(--swk-text-primary);
     background-color: var(--swk-primary-tint);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 }
 
@@ -246,6 +562,11 @@ $sidebar-width: 268px;
   flex: 1;
   min-height: calc(100vh - #{$topbar-height});
   min-width: 0;
+
+  &.is-workspace-exiting .docs-sidebar {
+    pointer-events: none;
+    animation: swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 // Sidebar + Mobile Drawer
@@ -263,9 +584,14 @@ $sidebar-width: 268px;
   flex-direction: column;
   background-color: var(--swk-bg-surface);
   border-right: 1px solid var(--swk-border-subtle);
+  animation: swk-m3-sidebar-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) 60ms backwards;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 
   &--drawer-only {
     display: none;
+    animation: none;
   }
 }
 
@@ -307,14 +633,18 @@ $sidebar-width: 268px;
   background-color: var(--swk-bg-inset);
   color: var(--swk-text-primary);
   font-size: 12.5px;
+  transition:
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &::placeholder {
     color: var(--swk-text-muted);
   }
 
   &:focus {
-    outline: 1px solid var(--swk-border-focus);
-    border-color: var(--swk-border-focus);
+    outline: none;
+    border-color: var(--swk-focus-border);
+    box-shadow: 0 0 0 2px var(--swk-focus-halo);
   }
 }
 
@@ -324,15 +654,33 @@ $sidebar-width: 268px;
   width: 24px;
   height: 24px;
   border: 0;
+  border-radius: 2px;
   background: transparent;
   color: var(--swk-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  animation:
+    swk-m3-pop-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &.swk-is-exiting {
+    pointer-events: none;
+    animation:
+      swk-m3-surface-out-scale var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
 
   &:hover {
     color: var(--swk-text-primary);
+  }
+
+  &:active {
+    transform: scale(var(--swk-motion-press-scale-sm, 0.90));
   }
 }
 
@@ -393,10 +741,23 @@ $sidebar-width: 268px;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  &:hover {
-    background-color: var(--swk-bg-subtle);
-    color: var(--swk-text-primary);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--swk-bg-subtle);
+      color: var(--swk-text-primary);
+      transform: translateX(var(--swk-motion-icon-nudge, 2px));
+    }
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.98);
   }
 
   &.is-planned {
@@ -441,6 +802,123 @@ $sidebar-width: 268px;
   flex: 1;
   min-width: 0;
   padding: 28px 36px 64px;
+}
+
+// Bidirectional Page Route Stage (ALWAYS `backwards` on enter so fixed overlays & popups never trap stacking!)
+.docs-route-stage {
+  &.is-route-entering {
+    animation:
+      swk-m3-page-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
+
+  &.is-route-exiting {
+    pointer-events: none;
+    animation: swk-m3-page-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
+}
+
+// Slight choreography pause on initial page reload so tactical skeleton shines briefly before real UI draws in
+.docs-shell.is-booting .docs-route-stage.is-route-entering {
+  animation-delay: 110ms;
+}
+
+// Staggered section & stage reveal on page entry (`backwards` never blocks hover/popups after finish)
+.docs-route-stage.is-route-entering {
+  .docs-page-header,
+  .docs-page > .docs-section,
+  .docs-page > .docs-stage,
+  .docs-page > .docs-concept-bar {
+    animation: swk-m3-section-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) backwards;
+
+    @for $i from 1 through 7 {
+      &:nth-child(#{$i}) {
+        animation-delay: calc(#{($i - 1)} * var(--swk-motion-stagger-step, 26ms) * 1.35);
+      }
+    }
+  }
+
+  // Expressive M3E button & control draw-in (`backwards` preserves :hover/:active morph transforms 100%)
+  .docs-stage__canvas .swk-btn,
+  .docs-page .docs-mini-btn {
+    animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+
+    @for $i from 1 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: calc(80ms + #{($i - 1)} * var(--swk-motion-stagger-step, 26ms));
+      }
+    }
+  }
+}
+
+.docs-shell.is-booting .docs-route-stage.is-route-entering {
+  .docs-page-header,
+  .docs-page > .docs-section,
+  .docs-page > .docs-stage,
+  .docs-page > .docs-concept-bar {
+    @for $i from 1 through 7 {
+      &:nth-child(#{$i}) {
+        animation-delay: calc(130ms + #{($i - 1)} * var(--swk-motion-stagger-step, 26ms) * 1.4);
+      }
+    }
+  }
+
+  .docs-stage__canvas .swk-btn,
+  .docs-page .docs-mini-btn {
+    @for $i from 1 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: calc(210ms + #{($i - 1)} * var(--swk-motion-stagger-step, 26ms));
+      }
+    }
+  }
+}
+
+// Ensure Reduced & Off motion profiles never hold elements invisible waiting on boot/stagger delays
+[data-swk-motion='reduced'] {
+  .docs-topbar,
+  .docs-sidebar,
+  .docs-toolbar-group,
+  .docs-route-stage,
+  .docs-route-stage .docs-page-header,
+  .docs-route-stage .docs-page > .docs-section,
+  .docs-route-stage .docs-page > .docs-stage,
+  .docs-route-stage .docs-page > .docs-concept-bar,
+  .docs-route-stage .docs-stage__canvas .swk-btn,
+  .docs-route-stage .docs-page .docs-mini-btn,
+  .home-hero__copy > *,
+  .home-hero__actions > *,
+  .home-collage__card,
+  .home-collage__card .swk-btn,
+  .home-pillar {
+    animation-delay: 0ms !important;
+  }
+}
+
+[data-swk-motion='off'] {
+  .docs-topbar,
+  .docs-sidebar,
+  .docs-toolbar-group,
+  .docs-route-stage,
+  .docs-route-stage .docs-page-header,
+  .docs-route-stage .docs-page > .docs-section,
+  .docs-route-stage .docs-page > .docs-stage,
+  .docs-route-stage .docs-page > .docs-concept-bar,
+  .docs-route-stage .docs-stage__canvas .swk-btn,
+  .docs-route-stage .docs-page .docs-mini-btn,
+  .docs-stage__body,
+  .docs-stage__code,
+  .docs-code__pre,
+  .docs-code__copy-icon,
+  .docs-mode-toggle__icon,
+  .home-hero__copy > *,
+  .home-hero__actions > *,
+  .home-collage__card,
+  .home-collage__card .swk-btn,
+  .home-pillar,
+  .home-catalog-card {
+    animation: none !important;
+    animation-delay: 0ms !important;
+  }
 }
 
 .docs-page {
@@ -548,6 +1026,12 @@ $sidebar-width: 268px;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+
+  // Elevate section above following siblings while any dropdown/dropnav/select/tooltip is open inside
+  &:has(.is-open, .swk-dropnav__panel, .swk-drop-anchor, .swk-select__menu, .swk-tooltip-pos, .swk-navbar__dropdown-anchor) {
+    position: relative;
+    z-index: 25;
+  }
 }
 
 .docs-section-head {
@@ -628,6 +1112,14 @@ $sidebar-width: 268px;
   overflow: visible;
   min-width: 0;
   position: relative;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+
+  // Dynamically lift active stage above following stage cards whenever a popup menu is open inside
+  &:has(.is-open, .swk-dropnav__panel, .swk-drop-anchor, .swk-select__menu, .swk-tooltip-pos, .swk-navbar__dropdown-anchor) {
+    z-index: 25;
+  }
 }
 
 .docs-stage__header {
@@ -641,6 +1133,9 @@ $sidebar-width: 268px;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-stage__title {
@@ -655,6 +1150,20 @@ $sidebar-width: 268px;
   color: var(--swk-text-secondary);
 }
 
+.docs-stage__content-shell {
+  overflow: visible;
+  min-width: 0;
+
+  &.is-animating-height {
+    overflow: hidden;
+    transition: height var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve);
+  }
+}
+
+.docs-stage__content-inner {
+  min-width: 0;
+}
+
 .docs-stage__body {
   display: flex;
   flex-direction: column;
@@ -663,6 +1172,38 @@ $sidebar-width: 268px;
   &.has-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 290px;
+  }
+
+  &.is-stage-exiting-left {
+    pointer-events: none;
+    animation: swk-m3-stage-out-left var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
+
+  &.is-stage-exiting-right {
+    pointer-events: none;
+    animation: swk-m3-stage-out-right var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
+
+  &.is-stage-entering-from-right {
+    animation:
+      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
+
+  &.is-stage-entering-from-left {
+    animation:
+      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+
+    .docs-stage__canvas .swk-btn {
+      animation: swk-m3-control-draw var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
+
+      @for $i from 1 through 8 {
+        &:nth-child(#{$i}) {
+          animation-delay: calc(#{($i - 1)} * var(--swk-motion-stagger-step, 26ms));
+        }
+      }
+    }
   }
 }
 
@@ -673,6 +1214,7 @@ $sidebar-width: 268px;
   border-bottom-left-radius: calc(var(--swk-radius-md) - 1px);
   border-bottom-right-radius: calc(var(--swk-radius-md) - 1px);
   min-width: 0;
+  transition: background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-stage__canvas {
@@ -686,6 +1228,7 @@ $sidebar-width: 268px;
   gap: 14px;
   position: relative;
   min-width: 0;
+  transition: max-width var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve);
 }
 
 .docs-stage__viewport-tag {
@@ -699,6 +1242,9 @@ $sidebar-width: 268px;
   border: 1px solid var(--swk-border-subtle);
   border-radius: var(--swk-radius-xs);
   background-color: var(--swk-bg-surface);
+  animation:
+    swk-m3-pop-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
 }
 
 .docs-stage__footer {
@@ -708,6 +1254,9 @@ $sidebar-width: 268px;
   border-bottom-right-radius: calc(var(--swk-radius-md) - 1px);
   background-color: var(--swk-bg-surface);
   overflow-x: auto;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-stage__controls {
@@ -716,6 +1265,9 @@ $sidebar-width: 268px;
   border-bottom-right-radius: calc(var(--swk-radius-md) - 1px);
   background-color: var(--swk-bg-surface);
   min-width: 0;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-stage__code {
@@ -723,6 +1275,28 @@ $sidebar-width: 268px;
   border-bottom-left-radius: calc(var(--swk-radius-md) - 1px);
   border-bottom-right-radius: calc(var(--swk-radius-md) - 1px);
   overflow: hidden;
+
+  &.is-stage-exiting-left {
+    pointer-events: none;
+    animation: swk-m3-stage-out-left var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
+
+  &.is-stage-exiting-right {
+    pointer-events: none;
+    animation: swk-m3-stage-out-right var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+  }
+
+  &.is-stage-entering-from-right {
+    animation:
+      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
+
+  &.is-stage-entering-from-left {
+    animation:
+      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
 }
 
 .docs-playground-stage {
@@ -923,9 +1497,21 @@ $sidebar-width: 268px;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     border-color: var(--swk-border-strong);
+    background-color: var(--swk-bg-subtle);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 7px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &.is-active {
@@ -1076,6 +1662,9 @@ $sidebar-width: 268px;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-panel__tag {
@@ -1162,6 +1751,9 @@ $sidebar-width: 268px;
   background-color: var(--swk-bg-inset);
   overflow: hidden;
   max-width: 100%;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-code__header {
@@ -1173,16 +1765,46 @@ $sidebar-width: 268px;
   border-bottom: 1px solid var(--swk-border-subtle);
   background-color: var(--swk-bg-elevated);
   flex-wrap: wrap;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .docs-code__tabs {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
+
+  &.has-indicator .docs-code__tab.is-active {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+.docs-code__tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--swk-bg-inset);
+  border: 1px solid var(--swk-border-default);
+  border-radius: var(--swk-radius-xs);
+
+  &.is-animated {
+    transition:
+      transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      width var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      height var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+      opacity var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+  }
 }
 
 .docs-code__tab {
+  position: relative;
+  z-index: 1;
   height: 24px;
   padding: 0 8px;
   border: 1px solid transparent;
@@ -1192,6 +1814,19 @@ $sidebar-width: 268px;
   font-family: var(--swk-font-mono);
   font-size: 11px;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:hover {
+    color: var(--swk-text-primary);
+  }
+
+  &:active {
+    transform: scale(var(--swk-motion-press-scale, 0.945));
+  }
 
   &.is-active {
     background-color: var(--swk-bg-inset);
@@ -1218,11 +1853,34 @@ $sidebar-width: 268px;
   color: var(--swk-text-secondary);
   font-size: 11.5px;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     color: var(--swk-text-primary);
     border-color: var(--swk-border-strong);
   }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
+  }
+
+  &.is-copied {
+    border-color: var(--swk-positive-border);
+    color: var(--swk-positive-hover);
+  }
+}
+
+.docs-code__copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: swk-m3-pop-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards;
 }
 
 .docs-code__pre {
@@ -1233,6 +1891,18 @@ $sidebar-width: 268px;
   font-size: 12px;
   line-height: 1.55;
   color: var(--swk-text-primary);
+
+  &--forward {
+    animation:
+      swk-m3-panel-in-forward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
+
+  &--backward {
+    animation:
+      swk-m3-panel-in-backward var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) backwards,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) backwards;
+  }
 }
 
 // S&box Meta Bar
@@ -1283,13 +1953,27 @@ $sidebar-width: 268px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  &:hover {
-    border-color: var(--swk-border-strong);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--swk-border-strong);
+      transform: translateY(var(--swk-motion-card-lift, -3px));
+      box-shadow: var(--swk-shadow-sm);
+    }
+  }
+
+  &:active {
+    transform: scale(0.985);
   }
 
   &.is-active {
     border-color: var(--swk-primary-border);
+    box-shadow: 0 0 0 1px var(--swk-primary-border);
   }
 }
 
@@ -1423,8 +2107,14 @@ $sidebar-width: 268px;
 // Responsive Breakpoints (1180px Laptop -> 960px Tablet -> 640px Mobile)
 // =========================================================================
 
-@media (max-width: 1280px) {
+@media (max-width: 1440px) {
   .docs-toolbar-group--viewport {
+    display: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  .docs-toolbar-group--shape {
     display: none;
   }
 }
@@ -1439,7 +2129,7 @@ $sidebar-width: 268px;
     padding: 24px 24px 56px;
   }
 
-  .docs-toolbar-group--shape {
+  .docs-toolbar-group--motion {
     display: none;
   }
 
@@ -1495,6 +2185,12 @@ $sidebar-width: 268px;
     inset: 0;
     z-index: 48;
     background-color: rgba(8, 10, 15, 0.68);
+    animation: swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      pointer-events: none;
+      animation: swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   .docs-sidebar,

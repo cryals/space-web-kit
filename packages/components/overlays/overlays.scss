@@ -1,36 +1,11 @@
+@use '../../design-system/scss/sbox-compat' as sbox;
+
 // Overlays & Popups SCSS (SS14 + TGUI + M3 Expressive Motion Physics)
-
-@keyframes swk-m3-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes swk-m3-modal-spatial {
-  from {
-    transform: translateY(14px) scale(0.92);
-  }
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes swk-m3-drawer-right {
-  from {
-    transform: translateX(48px);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes swk-m3-drawer-left {
-  from {
-    transform: translateX(-48px);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
+// 1:1 Web & S&box Razor Panels parity:
+// - Pure transform + opacity animations (ZERO layout-reflow margin-top!).
+// - Separate outer positioning anchor (.swk-drop-anchor / .swk-tooltip-pos) from inner animated surface
+//   so centered placements compose cleanly with standard combined `transform` in both Web and S&box.
+// - Full M3E asymmetric enter (spatial spring) + fast critically-damped exit (.swk-is-exiting / S&box :outro).
 
 .swk-modal-backdrop,
 .swk-offcanvas-backdrop,
@@ -43,7 +18,12 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  animation: swk-m3-backdrop-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+  animation: swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+  &.swk-is-exiting {
+    pointer-events: none;
+    animation: swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 .swk-modal-backdrop--top {
@@ -61,9 +41,16 @@
   background-color: var(--swk-bg-surface);
   box-shadow: var(--swk-shadow-md);
   overflow: hidden;
+  transform-origin: center center;
   animation:
-    swk-m3-modal-spatial var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-m3-backdrop-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    swk-m3-modal-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+  &.swk-is-exiting {
+    animation:
+      swk-m3-modal-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+  }
 
   &--large {
     width: min(760px, 100%);
@@ -113,10 +100,14 @@
   gap: 8px;
 }
 
-// Offcanvas
+// Offcanvas (Spatial Slow edge drawer enter + crisp exit; pure fade in Reduced Motion)
 .swk-offcanvas-backdrop {
   padding: 0;
   justify-content: flex-end;
+
+  &.swk-is-exiting {
+    animation: swk-m3-fade-out var(--swk-motion-exit-slow-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 .swk-offcanvas {
@@ -133,8 +124,14 @@
   &--right {
     right: 0;
     animation:
-      swk-m3-drawer-right var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve),
-      swk-m3-backdrop-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+      swk-m3-drawer-right-in var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-drawer-right-out var(--swk-motion-exit-slow-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-slow-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   &--left {
@@ -142,13 +139,28 @@
     border-left: 0;
     border-right: 1px solid var(--swk-border-strong);
     animation:
-      swk-m3-drawer-left var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve),
-      swk-m3-backdrop-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+      swk-m3-drawer-left-in var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-drawer-left-out var(--swk-motion-exit-slow-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-slow-duration) var(--swk-motion-exit-curve) forwards;
+    }
+  }
+
+  [data-swk-motion='reduced'] & {
+    animation: swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation: swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 }
 
 // =========================================================================
-// Shared 12-Point Drop / Dropdown Positioning + Invisible Hover Bridges
+// Shared 12-Point Drop / Dropdown Anchor Positioning + Invisible Hover Bridges
+// Outer anchor handles layout position & centering; inner surface handles M3E transform!
 // =========================================================================
 .swk-dropdown,
 .swk-drop {
@@ -159,6 +171,21 @@
 .swk-dropdown__trigger,
 .swk-drop__trigger {
   display: inline-flex;
+}
+
+.swk-drop-anchor {
+  position: absolute;
+  z-index: 65;
+
+  &::before {
+    content: '';
+    position: absolute;
+    background: transparent;
+  }
+
+  &.swk-is-exiting {
+    pointer-events: none;
+  }
 }
 
 .swk-drop-pos {
@@ -243,55 +270,141 @@
   }
 }
 
-@keyframes swk-overlay-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+// Origin-aware transform-origin anchored to trigger corner/edge for all 12 positions
+.swk-drop-origin {
+  &--bottom-left { transform-origin: top left; }
+  &--bottom-center { transform-origin: top center; }
+  &--bottom-right { transform-origin: top right; }
+  &--top-left { transform-origin: bottom left; }
+  &--top-center { transform-origin: bottom center; }
+  &--top-right { transform-origin: bottom right; }
+  &--left-top { transform-origin: top right; }
+  &--left-center { transform-origin: center right; }
+  &--left-bottom { transform-origin: bottom right; }
+  &--right-top { transform-origin: top left; }
+  &--right-center { transform-origin: center left; }
+  &--right-bottom { transform-origin: bottom left; }
 }
 
-@keyframes swk-overlay-slide {
-  from { margin-top: -8px; }
-  to { margin-top: 0; }
-}
-
-@keyframes swk-overlay-scale {
-  from { scale: 0.9; }
-  to { scale: 1; }
-}
-
+// Directional M3E Spatial Enter + Snappy Exit (pure transform + opacity, zero layout reflow!)
 .swk-drop-anim {
   &--fade {
-    animation:
-      swk-overlay-scale var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
-      swk-overlay-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    &.swk-drop-axis--down {
+      animation:
+        swk-m3-surface-in-down var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--up {
+      animation:
+        swk-m3-surface-in-up var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-up var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--left {
+      animation:
+        swk-m3-surface-in-left var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-left var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--right {
+      animation:
+        swk-m3-surface-in-right var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-right var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
   }
+
   &--slide-top {
-    animation:
-      swk-overlay-slide var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-      swk-overlay-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    &.swk-drop-axis--down {
+      animation:
+        swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--up {
+      animation:
+        swk-m3-surface-in-up var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-up var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--left {
+      animation:
+        swk-m3-surface-in-left var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-left var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
+
+    &.swk-drop-axis--right {
+      animation:
+        swk-m3-surface-in-right var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+        swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+      &.swk-is-exiting {
+        animation:
+          swk-m3-surface-out-right var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+          swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+      }
+    }
   }
+
   &--scale-up {
     animation:
-      swk-overlay-scale var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-      swk-overlay-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+      swk-m3-surface-in-scale var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-scale var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 }
 
-// Dropdown
+// Dropdown Menu Surface & Staggered M3E Items
 .swk-dropdown__menu {
-  position: absolute;
-  z-index: 65;
   min-width: 210px;
   padding: 5px;
   border: 1px solid var(--swk-border-strong);
   border-radius: var(--swk-control-radius, 2px);
   background-color: var(--swk-bg-elevated);
   box-shadow: var(--swk-shadow-md);
-
-  &::before {
-    content: '';
-    position: absolute;
-    background: transparent;
-  }
 
   &--large {
     padding: 12px;
@@ -350,10 +463,29 @@
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
+  @include sbox.swk-m3-stagger-item;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
-  &:hover:not(:disabled) {
-    background-color: var(--swk-bg-subtle);
-    color: var(--swk-text-primary);
+  .swk-dropdown__menu.swk-is-exiting & {
+    animation: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background-color: var(--swk-bg-subtle);
+      color: var(--swk-text-primary);
+      transform: translateX(var(--swk-motion-icon-nudge, 2px));
+    }
+  }
+
+  &:active:not(:disabled) {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(0.97);
   }
 
   &.is-active {
@@ -404,10 +536,8 @@
   color: var(--swk-text-muted);
 }
 
-// Drop
+// Drop Panel
 .swk-drop__panel {
-  position: absolute;
-  z-index: 65;
   min-width: 240px;
   padding: 12px 14px;
   border: 1px solid var(--swk-border-strong);
@@ -415,12 +545,6 @@
   background-color: var(--swk-bg-elevated);
   box-shadow: var(--swk-shadow-md);
   font-size: 13px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    background: transparent;
-  }
 
   &--w-medium {
     min-width: 310px;
@@ -431,34 +555,75 @@
   }
 }
 
-// Dropbar (Top / Bottom / Left / Right + Default / Large)
+// Dropbar (Directional M3E Spatial Default Enter + Fast Exit)
 .swk-dropbar {
   width: 100%;
   border: 1px solid var(--swk-border-strong);
   border-radius: var(--swk-control-radius, 2px);
   background-color: var(--swk-bg-elevated);
   box-shadow: var(--swk-shadow-md);
-  animation:
-    swk-overlay-slide var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
-    swk-overlay-fade var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+
+  &.swk-is-exiting {
+    pointer-events: none;
+  }
 
   &--top {
     border-top: 2px solid var(--swk-primary-border);
+    transform-origin: top center;
+    animation:
+      swk-m3-surface-in-down var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-down var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   &--bottom {
     border-bottom: 2px solid var(--swk-primary-border);
+    transform-origin: bottom center;
+    animation:
+      swk-m3-surface-in-up var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-up var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   &--left {
     max-width: 340px;
     border-left: 2px solid var(--swk-primary-border);
+    transform-origin: center left;
+    animation:
+      swk-m3-surface-in-right var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-right var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   &--right {
     max-width: 340px;
     margin-left: auto;
     border-right: 2px solid var(--swk-primary-border);
+    transform-origin: center right;
+    animation:
+      swk-m3-surface-in-left var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-left var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+    }
   }
 
   &--large .swk-dropbar__body {
@@ -486,40 +651,16 @@
   padding: 14px;
 }
 
-// Tooltip (All 8 UIkit Positions + Semantic Variants)
+// Tooltip (Outer position anchor + Inner origin-aware directional M3E spring!)
 .swk-tooltip-anchor {
   position: relative;
   display: inline-flex;
 }
 
-.swk-tooltip {
+.swk-tooltip-pos {
   position: absolute;
   z-index: 80;
-  padding: 5px 9px;
-  border: 1px solid var(--swk-border-strong);
-  border-radius: 2px;
-  background-color: var(--swk-bg-elevated);
-  color: var(--swk-text-primary);
-  font-size: 11.5px;
-  line-height: 1.3;
-  white-space: nowrap;
   pointer-events: none;
-  box-shadow: var(--swk-shadow-md);
-  animation:
-    swk-overlay-scale var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
-    swk-overlay-fade var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
-
-  &--primary {
-    background-color: var(--swk-primary);
-    border-color: var(--swk-primary-border);
-    color: var(--swk-text-on-accent);
-  }
-
-  &--danger {
-    background-color: var(--swk-danger);
-    border-color: var(--swk-danger-border);
-    color: var(--swk-text-on-accent);
-  }
 
   &--top {
     bottom: calc(100% + 7px);
@@ -566,11 +707,97 @@
   }
 }
 
+.swk-tooltip {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid var(--swk-border-strong);
+  border-radius: 2px;
+  background-color: var(--swk-bg-elevated);
+  color: var(--swk-text-primary);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--swk-shadow-md);
+
+  &--primary {
+    background-color: var(--swk-primary);
+    border-color: var(--swk-primary-border);
+    color: var(--swk-text-on-accent);
+  }
+
+  &--danger {
+    background-color: var(--swk-danger);
+    border-color: var(--swk-danger-border);
+    color: var(--swk-text-on-accent);
+  }
+
+  &--origin-top { transform-origin: bottom center; }
+  &--origin-top-left { transform-origin: bottom left; }
+  &--origin-top-right { transform-origin: bottom right; }
+  &--origin-bottom { transform-origin: top center; }
+  &--origin-bottom-left { transform-origin: top left; }
+  &--origin-bottom-right { transform-origin: top right; }
+  &--origin-left { transform-origin: center right; }
+  &--origin-right { transform-origin: center left; }
+
+  &--axis-up {
+    animation:
+      swk-m3-surface-in-up var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-up var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+    }
+  }
+
+  &--axis-down {
+    animation:
+      swk-m3-surface-in-down var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-down var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+    }
+  }
+
+  &--axis-left {
+    animation:
+      swk-m3-surface-in-left var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-left var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+    }
+  }
+
+  &--axis-right {
+    animation:
+      swk-m3-surface-in-right var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+
+    &.swk-is-exiting {
+      animation:
+        swk-m3-surface-out-right var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards,
+        swk-m3-fade-out var(--swk-motion-exit-fast-duration) var(--swk-motion-exit-curve) forwards;
+    }
+  }
+}
+
 // Overlay
 .swk-overlay {
   position: absolute;
   padding: 12px 14px;
   font-size: 13px;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    opacity var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 
   &--bottom { left: 0; right: 0; bottom: 0; }
   &--top { left: 0; right: 0; top: 0; }
@@ -601,9 +828,16 @@
   border-radius: 2px;
   background-color: var(--swk-bg-surface);
   overflow: hidden;
+  transform-origin: center center;
   animation:
-    swk-m3-modal-spatial var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve),
-    swk-m3-backdrop-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
+    swk-m3-modal-in var(--swk-motion-spatial-slow-duration) var(--swk-motion-spatial-slow-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve) both;
+
+  &.swk-is-exiting {
+    animation:
+      swk-m3-modal-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards,
+      swk-m3-fade-out var(--swk-motion-exit-default-duration) var(--swk-motion-exit-curve) forwards;
+  }
 }
 
 .swk-lightbox__bar {
@@ -630,6 +864,8 @@
   min-height: 260px;
   border-top: 2px solid var(--swk-primary-border);
   background-color: var(--swk-bg-inset);
+  overflow: hidden;
+  transition: border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 }
 
 .swk-lightbox__visual {
@@ -639,6 +875,18 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+
+  &--forward {
+    animation:
+      swk-m3-panel-forward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
+
+  &--backward {
+    animation:
+      swk-m3-panel-backward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
 
   h3 {
     margin: 0;

@@ -2,10 +2,13 @@ import { useState } from 'react';
 import {
   COMPONENT_CATALOG,
   COMPONENT_CATEGORIES,
-  SWK_THEMES,
+  SWK_MOTION_SCHEMES,
+  SWK_PALETTES,
   type ComponentCategoryId,
+  type SwkColorMode,
+  type SwkMotionScheme,
+  type SwkPaletteId,
   type SwkShapeMode,
-  type SwkThemeId,
 } from '@swk/design-system';
 import {
   Alert,
@@ -15,6 +18,7 @@ import {
   Card,
   Checkbox,
   Countdown,
+  getStaggerStyle,
   Icon,
   Iconnav,
   Input,
@@ -30,10 +34,14 @@ import { CodeBlock } from '../components/CodeBlock';
 import type { AppRoute } from '../router';
 
 interface HomePageProps {
-  theme: SwkThemeId;
-  onThemeChange: (theme: SwkThemeId) => void;
+  palette: SwkPaletteId;
+  onPaletteChange: (palette: SwkPaletteId) => void;
+  colorMode: SwkColorMode;
+  onColorModeChange: (mode: SwkColorMode) => void;
   shape: SwkShapeMode;
   onShapeChange: (shape: SwkShapeMode) => void;
+  motionScheme: SwkMotionScheme;
+  onMotionSchemeChange: (scheme: SwkMotionScheme) => void;
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -44,12 +52,17 @@ const SAMPLE_UNITS = [
 ];
 
 export function HomePage({
-  theme,
-  onThemeChange,
+  palette,
+  onPaletteChange,
+  colorMode,
+  onColorModeChange,
   shape,
   onShapeChange,
+  motionScheme,
+  onMotionSchemeChange,
   onNavigate,
 }: HomePageProps) {
+  const paletteLabel = SWK_PALETTES.find((p) => p.id === palette)?.name ?? 'Navy';
   // Interactive Hero Collage state
   const [reactorMode, setReactorMode] = useState<'safe' | 'override' | 'lockdown'>('safe');
   const [powerDraw, setPowerDraw] = useState(74);
@@ -359,7 +372,7 @@ export function HomePage({
               </div>
               <h3>Thin 1px Chamfer Perimeter</h3>
               <p>
-                Точная 1px обводка по всему 6-гранному контуру включая 45° фаски SS14 и мгновенный переход в строгий режим TGUI Sharp.
+                Точная 1px обводка по всему 6-гранному контуру включая 45° фаски и мгновенный переход в строгий режим Sharp.
               </p>
             </article>
 
@@ -411,18 +424,25 @@ export function HomePage({
           <div className="home-customizer">
             <div className="home-customizer__controls">
               <div className="home-control-group">
-                <span className="home-micro-label">THEME PALETTE</span>
+                <span className="home-micro-label">PALETTE &amp; MODE</span>
                 <div className="home-choice-row">
-                  {SWK_THEMES.map((t) => (
+                  {SWK_PALETTES.map((p) => (
                     <Button
-                      key={t.id}
+                      key={p.id}
                       size="small"
-                      selected={theme === t.id}
-                      onClick={() => onThemeChange(t.id)}
+                      selected={palette === p.id}
+                      onClick={() => onPaletteChange(p.id)}
                     >
-                      {t.name}
+                      {p.name}
                     </Button>
                   ))}
+                  <Button
+                    size="small"
+                    icon={colorMode === 'dark' ? 'dark_mode' : 'light_mode'}
+                    onClick={() => onColorModeChange(colorMode === 'dark' ? 'light' : 'dark')}
+                  >
+                    {colorMode === 'dark' ? 'Dark' : 'Light'}
+                  </Button>
                 </div>
               </div>
 
@@ -434,15 +454,31 @@ export function HomePage({
                     selected={shape === 'nano'}
                     onClick={() => onShapeChange('nano')}
                   >
-                    SS14 45° Chamfer
+                    Chamfer
                   </Button>
                   <Button
                     size="small"
                     selected={shape === 'tgui'}
                     onClick={() => onShapeChange('tgui')}
                   >
-                    TGUI 2px Sharp
+                    Sharp
                   </Button>
+                </div>
+              </div>
+
+              <div className="home-control-group">
+                <span className="home-micro-label">M3E MOTION PROFILE</span>
+                <div className="home-choice-row">
+                  {SWK_MOTION_SCHEMES.map((m) => (
+                    <Button
+                      key={m.id}
+                      size="small"
+                      selected={motionScheme === m.id}
+                      onClick={() => onMotionSchemeChange(m.id)}
+                    >
+                      {m.shortLabel}
+                    </Button>
+                  ))}
                 </div>
               </div>
 
@@ -534,7 +570,7 @@ export function ReactorPanel() {
                     rows={SAMPLE_UNITS}
                   />
                   <Alert variant="primary" title="Unified Token Layer">
-                    Текущий режим: <code>{theme}</code> · геометрия: <code>{shape}</code>.
+                    Палитра: <code>{paletteLabel}</code> · режим: <code>{colorMode}</code> · геометрия: <code>{shape === 'nano' ? 'Chamfer' : 'Sharp'}</code> · motion: <code>{motionScheme}</code>.
                   </Alert>
                 </div>
               </Card>
@@ -589,10 +625,11 @@ export function ReactorPanel() {
           </div>
 
           <div className="home-catalog-grid">
-            {visibleCatalog.map((item) => (
+            {visibleCatalog.map((item, idx) => (
               <button
-                key={item.id}
+                key={`${activeCategory}-${item.id}`}
                 type="button"
+                style={getStaggerStyle(idx, 10)}
                 className="home-catalog-card"
                 onClick={() => onNavigate({ type: 'docs-component', id: item.id })}
               >
@@ -659,8 +696,8 @@ export function ReactorPanel() {
           </>
         }
       >
-        Модальное окно работает прямо с главной страницы, наследует активную тему (<code>{theme}</code>) и
-        геометрию кнопок (<code>{shape}</code>), и закрывается по кнопке, клику по фону или <code>Esc</code>.
+        Модальное окно работает прямо с главной страницы, наследует активную палитру (<code>{paletteLabel} · {colorMode}</code>) и
+        геометрию кнопок (<code>{shape === 'nano' ? 'Chamfer' : 'Sharp'}</code>), и закрывается по кнопке, клику по фону или <code>Esc</code>.
       </Modal>
     </div>
   );

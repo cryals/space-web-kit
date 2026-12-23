@@ -94,7 +94,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                   id: 'a',
                   label: 'Layer A · Design System',
                   icon: 'layers',
-                  content: 'Примитивы JSON, 3 темы SS14/Light, глобальный переключатель геометрии SS14 Chamfer / TGUI Sharp.',
+                  content: 'Примитивы JSON, 2 палитры (Navy / Cyan) с Dark/Light режимом, глобальный переключатель геометрии Chamfer / Sharp.',
                 },
                 {
                   id: 'b',

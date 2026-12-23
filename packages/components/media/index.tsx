@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type SwkIconName } from '../icons';
+import { getStaggerStyle, useNavigationDirection } from '../motion';
 import { Dotnav, Slidenav } from '../navigation';
 
 // 1. SVG (color-inheriting vector wrapper)
@@ -112,7 +113,7 @@ export function Cover({ height = 180, children, overlay, className }: CoverProps
   );
 }
 
-// 5. Marker (interactive station map hotspot)
+// 5. Marker (interactive station map hotspot — single `add` icon smoothly rotates 45deg into × with M3E spring!)
 export interface MarkerProps {
   xPercent: number;
   yPercent: number;
@@ -128,15 +129,16 @@ export function Marker({ xPercent, yPercent, label, active = false, onClick }: M
       className={['swk-marker', active && 'is-active'].filter(Boolean).join(' ')}
       style={{ left: `${xPercent}%`, top: `${yPercent}%` }}
       aria-label={label}
+      aria-pressed={active}
       title={label}
       onClick={onClick}
     >
-      <Icon name={active ? 'close' : 'add'} size={15} />
+      <Icon name="add" size={15} className="swk-marker__icon" />
     </button>
   );
 }
 
-// 6. Video (UIkit autoplay modes + clean HUD status + seekable timeline + mute & speed controls)
+// 6. Video (UIkit autoplay modes + M3E tactile controls + live status pulse)
 export interface VideoProps {
   src?: string;
   title?: string;
@@ -166,7 +168,6 @@ export function Video({
     setPlaying(autoplayMode === 'always' || autoplayMode === 'inview');
   }, [autoplayMode]);
 
-  // UIkit autoplay: inview observer
   useEffect(() => {
     if (autoplayMode !== 'inview' || !rootRef.current) return;
     const obs = new IntersectionObserver(
@@ -181,7 +182,6 @@ export function Video({
     return () => obs.disconnect();
   }, [autoplayMode, restartOnPause]);
 
-  // Simulated telemetry playback when no external MP4 src is provided
   useEffect(() => {
     if (!playing || src) return;
     const stepMs = Math.max(80, Math.round(250 / speed));
@@ -242,6 +242,7 @@ export function Video({
             </div>
             <div className="swk-video__center">
               <Icon
+                key={playing ? 'live' : 'paused'}
                 name={playing ? 'videocam' : 'play_arrow'}
                 size={34}
                 className="swk-video__center-icon"
@@ -304,7 +305,7 @@ export function Video({
   );
 }
 
-// 7. Slider (multi-item interactive carousel)
+// 7. Slider (multi-item interactive carousel with directional M3E spatial transitions)
 export interface SliderCard {
   id: string;
   title: string;
@@ -321,6 +322,7 @@ export function Slider({ items, className }: SliderProps) {
   const [index, setIndex] = useState(0);
   const visibleCount = 3;
   const maxIndex = Math.max(0, items.length - visibleCount);
+  const { direction, stepKey } = useNavigationDirection(index);
 
   return (
     <div className={['swk-slider', className].filter(Boolean).join(' ')}>
@@ -331,9 +333,21 @@ export function Slider({ items, className }: SliderProps) {
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
         />
         <div className="swk-slider__viewport">
-          <div className="swk-slider__track">
-            {items.slice(index, index + visibleCount).map((item) => (
-              <div key={item.id} className="swk-slider__card">
+          <div
+            key={`${index}-${stepKey}`}
+            className={[
+              'swk-slider__track',
+              direction !== 'none' && `swk-slider__track--${direction}`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {items.slice(index, index + visibleCount).map((item, cardIdx) => (
+              <div
+                key={item.id}
+                style={getStaggerStyle(cardIdx)}
+                className="swk-slider__card"
+              >
                 <Icon name={item.icon} size={22} className="swk-slider__icon" />
                 <strong>{item.title}</strong>
                 <span>{item.subtitle}</span>
@@ -354,7 +368,7 @@ export function Slider({ items, className }: SliderProps) {
   );
 }
 
-// 8. Slideshow (single-panel interactive showcase)
+// 8. Slideshow (single-panel interactive showcase with directional M3E spatial slide & tone transition)
 export interface SlideshowSlide {
   id: string;
   title: string;
@@ -371,6 +385,7 @@ export interface SlideshowProps {
 
 export function Slideshow({ slides, autoplay = false, className }: SlideshowProps) {
   const [idx, setIdx] = useState(0);
+  const { direction, stepKey } = useNavigationDirection(idx);
 
   useEffect(() => {
     if (!autoplay) return;
@@ -387,7 +402,15 @@ export function Slideshow({ slides, autoplay = false, className }: SlideshowProp
           direction="prev"
           onClick={() => setIdx((i) => (i - 1 + slides.length) % slides.length)}
         />
-        <div className="swk-slideshow__content">
+        <div
+          key={`${current.id}-${stepKey}`}
+          className={[
+            'swk-slideshow__content',
+            direction !== 'none' && `swk-slideshow__content--${direction}`,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Icon name={current.icon} size={34} />
           <h4>{current.title}</h4>
           <p>{current.description}</p>
@@ -478,7 +501,7 @@ export function ScrollTrigger({ targetId, label, className }: ScrollTriggerProps
       className={['swk-btn', 'swk-btn--default', 'swk-btn--small', className].filter(Boolean).join(' ')}
       onClick={handleScroll}
     >
-      <Icon name="arrow_downward" size={14} />
+      <Icon name="arrow_downward" size={14} className="swk-btn__icon" />
       <span>{label}</span>
     </button>
   );

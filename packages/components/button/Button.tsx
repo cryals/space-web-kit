@@ -82,7 +82,7 @@ export function Button({
       {hasLabel && <span className="swk-btn__label">{children}</span>}
 
       {!loading && icon && iconPosition === 'right' && (
-        <Icon name={icon} size={iconSize} className="swk-btn__icon" />
+        <Icon name={icon} size={iconSize} className="swk-btn__icon swk-btn__icon--right" />
       )}
     </button>
   );

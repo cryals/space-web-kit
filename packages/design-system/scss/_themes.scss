@@ -3,7 +3,8 @@
 // Combined with TGUI tactical clarity and refined subtle focus halo (S&box compatible).
 
 :root,
-[data-swk-theme='nanotrasen'] {
+[data-swk-theme='nanotrasen'],
+[data-swk-theme='nanotrasen'][data-swk-mode='dark'] {
   color-scheme: dark;
 
   /* Surfaces (SS14 PanelDark calibrated for crisp technical contrast) */
@@ -92,7 +93,8 @@
   --swk-backdrop: rgba(8, 10, 16, 0.72);
 }
 
-[data-swk-theme='ss14-system'] {
+[data-swk-theme='ss14-system'],
+[data-swk-theme='ss14-system'][data-swk-mode='dark'] {
   color-scheme: dark;
 
   --swk-bg-canvas: #131619;
@@ -169,7 +171,9 @@
   --swk-backdrop: rgba(8, 10, 14, 0.72);
 }
 
-[data-swk-theme='light-neutral'] {
+[data-swk-theme='light-neutral'],
+[data-swk-mode='light'],
+[data-swk-theme='nanotrasen'][data-swk-mode='light'] {
   color-scheme: light;
 
   --swk-bg-canvas: #f3f5f8;
@@ -246,7 +250,84 @@
   --swk-backdrop: rgba(16, 20, 30, 0.45);
 }
 
-/* Global Geometry Shape Mode: SS14 Chamfer (default) vs TGUI Sharp */
+[data-swk-theme='ss14-system'][data-swk-mode='light'] {
+  color-scheme: light;
+
+  --swk-bg-canvas: #f1f5f7;
+  --swk-bg-surface: #ffffff;
+  --swk-bg-elevated: #ffffff;
+  --swk-bg-inset: #e8eff3;
+  --swk-bg-subtle: #e0eaef;
+
+  --swk-border-subtle: #dae5ec;
+  --swk-border-default: #bcccd6;
+  --swk-border-strong: #87a0b0;
+
+  --swk-focus-border: #2a657d;
+  --swk-focus-halo: rgba(42, 101, 125, 0.24);
+  --swk-border-focus: #2a657d;
+
+  --swk-text-primary: #141e24;
+  --swk-text-secondary: #435561;
+  --swk-text-muted: #687c8a;
+  --swk-text-disabled: #94a6b3;
+  --swk-text-on-accent: #ffffff;
+
+  --swk-primary: #2d5d73;
+  --swk-primary-hover: #244d60;
+  --swk-primary-active: #1b3b4a;
+  --swk-primary-border: #1f4454;
+  --swk-primary-top: #447e99;
+  --swk-primary-tint: rgba(45, 93, 115, 0.12);
+
+  --swk-secondary: #434c54;
+  --swk-secondary-hover: #353d44;
+  --swk-secondary-active: #282e33;
+  --swk-secondary-border: #2f363c;
+  --swk-secondary-top: #5e6973;
+  --swk-secondary-tint: rgba(67, 76, 84, 0.12);
+
+  --swk-default-bg: #ffffff;
+  --swk-default-hover: #f0f5f8;
+  --swk-default-active: #e2ebf0;
+  --swk-default-border: #b8c9d4;
+  --swk-default-border-hover: #7c97a8;
+  --swk-default-top: #d1dfe8;
+
+  --swk-danger: #b42225;
+  --swk-danger-hover: #971b1e;
+  --swk-danger-active: #7a1417;
+  --swk-danger-border: #8c191c;
+  --swk-danger-top: #d13d40;
+  --swk-danger-tint: rgba(180, 34, 37, 0.11);
+
+  --swk-positive: #2e6e3b;
+  --swk-positive-hover: #245a30;
+  --swk-positive-active: #1c4725;
+  --swk-positive-border: #255930;
+  --swk-positive-tint: rgba(46, 110, 59, 0.12);
+
+  --swk-warning: #ad7b22;
+  --swk-warning-border: #916518;
+  --swk-warning-tint: rgba(173, 123, 34, 0.12);
+
+  --swk-highlight: #9b2236;
+  --swk-highlight-border: #801b2c;
+  --swk-highlight-tint: rgba(155, 34, 54, 0.12);
+
+  --swk-disabled-bg: #ecf2f5;
+  --swk-disabled-border: #d5e0e8;
+  --swk-disabled-text: #94a6b3;
+
+  --swk-ghost-hover: rgba(20, 30, 36, 0.06);
+  --swk-ghost-active: rgba(20, 30, 36, 0.12);
+  --swk-link-text: #21607a;
+  --swk-link-hover: #17475c;
+
+  --swk-backdrop: rgba(14, 22, 28, 0.45);
+}
+
+/* Global Geometry Shape Mode: Chamfer (default) vs Sharp */
 :root,
 [data-swk-shape='nano'] {
   --swk-surface-cut-sm: 5px;

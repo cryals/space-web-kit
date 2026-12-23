@@ -7,6 +7,13 @@ import {
   type ReactNode,
 } from 'react';
 import { Icon, type SwkIconName } from '../icons';
+import {
+  getStaggerStyle,
+  useCollapsible,
+  useNavigationDirection,
+  usePresence,
+  useSlidingIndicator,
+} from '../motion';
 
 // 1. Breadcrumb
 export interface BreadcrumbItem {
@@ -66,7 +73,51 @@ export function Breadcrumb({
   );
 }
 
-// 2. Nav (UIkit Default / Primary / Secondary + Subtitle + Divider + Center + Single/Multiple Accordion)
+// Internal Yoga-compatible collapsible submenu for Nav
+function NavSubmenu({
+  open,
+  items,
+  activeId,
+  onSelect,
+}: {
+  open: boolean;
+  items: { id: string; label: string; icon?: SwkIconName; disabled?: boolean }[];
+  activeId?: string;
+  onSelect?: (id: string) => void;
+}) {
+  const collapse = useCollapsible(open);
+  if (!collapse.mounted) return null;
+
+  return (
+    <div
+      ref={collapse.containerRef}
+      style={collapse.style}
+      className={['swk-nav__sub-collapse', collapse.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <ul className="swk-nav__sub">
+        {items.map((sub, idx) => (
+          <li key={sub.id} style={getStaggerStyle(idx)} className="swk-nav__sub-item">
+            <button
+              type="button"
+              disabled={sub.disabled}
+              className={['swk-nav__sub-btn', activeId === sub.id && 'is-active']
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => onSelect?.(sub.id)}
+            >
+              {sub.icon && <Icon name={sub.icon} size={14} />}
+              <span>{sub.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// 2. Nav (UIkit Default / Primary / Secondary + Subtitle + Divider + Center + M3E Accordion Submenus)
 export interface NavItem {
   id: string;
   label?: string;
@@ -173,24 +224,13 @@ export function Nav({
                 )}
               </span>
             </button>
-            {hasChildren && isOpen && (
-              <ul className="swk-nav__sub">
-                {item.children!.map((sub) => (
-                  <li key={sub.id}>
-                    <button
-                      type="button"
-                      disabled={sub.disabled}
-                      className={['swk-nav__sub-btn', activeId === sub.id && 'is-active']
-                        .filter(Boolean)
-                        .join(' ')}
-                      onClick={() => onSelect?.(sub.id)}
-                    >
-                      {sub.icon && <Icon name={sub.icon} size={14} />}
-                      <span>{sub.label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            {hasChildren && (
+              <NavSubmenu
+                open={isOpen}
+                items={item.children!}
+                activeId={activeId}
+                onSelect={onSelect}
+              />
             )}
           </li>
         );
@@ -199,7 +239,46 @@ export function Nav({
   );
 }
 
-// 3. Navbar (supports Brand, Subtitle, Left/Center/Right zones, Dropdown items, Transparent/Primary styles)
+// Internal Navbar Dropdown with M3E enter/exit presence + item stagger
+function NavbarDropdownPanel({
+  open,
+  items,
+  onSelect,
+}: {
+  open: boolean;
+  items: { id: string; label: string; icon?: SwkIconName; danger?: boolean }[];
+  onSelect: (id: string) => void;
+}) {
+  const presence = usePresence(open, 'fast');
+  if (!presence.mounted) return null;
+
+  return (
+    <div
+      className={['swk-navbar__dropdown', presence.isExiting && 'swk-is-exiting']
+        .filter(Boolean)
+        .join(' ')}
+      role="menu"
+    >
+      {items.map((sub, idx) => (
+        <button
+          key={sub.id}
+          type="button"
+          role="menuitem"
+          style={getStaggerStyle(idx)}
+          className={['swk-navbar__drop-item', sub.danger && 'is-danger']
+            .filter(Boolean)
+            .join(' ')}
+          onClick={() => onSelect(sub.id)}
+        >
+          {sub.icon && <Icon name={sub.icon} size={15} />}
+          <span>{sub.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// 3. Navbar (Brand, Subtitle, Centered Brand, M3E Dropdown Menus)
 export interface NavbarItem {
   id: string;
   label: string;
@@ -303,26 +382,15 @@ export function Navbar({
                     />
                   )}
                 </button>
-                {hasDrop && isOpen && (
-                  <div className="swk-navbar__dropdown" role="menu">
-                    {item.dropdownItems!.map((sub) => (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        role="menuitem"
-                        className={['swk-navbar__drop-item', sub.danger && 'is-danger']
-                          .filter(Boolean)
-                          .join(' ')}
-                        onClick={() => {
-                          onSelect?.(sub.id);
-                          setOpenDropdown(null);
-                        }}
-                      >
-                        {sub.icon && <Icon name={sub.icon} size={15} />}
-                        <span>{sub.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                {hasDrop && (
+                  <NavbarDropdownPanel
+                    open={isOpen}
+                    items={item.dropdownItems!}
+                    onSelect={(subId) => {
+                      onSelect?.(subId);
+                      setOpenDropdown(null);
+                    }}
+                  />
                 )}
               </div>
             );
@@ -335,7 +403,7 @@ export function Navbar({
   );
 }
 
-// 4. Subnav (Default, Divider, Pill with SS14 Chamfer / Square variability)
+// 4. Subnav (Default, Divider, Pill with SS14 Chamfer / Square variability + M3E spring morph)
 export interface SubnavProps {
   items: { id: string; label: string; icon?: SwkIconName; disabled?: boolean }[];
   activeId: string;
@@ -386,7 +454,7 @@ export function Subnav({
   );
 }
 
-// 5. Tab (Top / Bottom / Left / Right + Alignment + Underline/Chamfer style + Keyboard nav)
+// 5. Tab (Top / Bottom / Left / Right + M3E Sliding Spring Indicator + Directional Panel Transition)
 export interface TabItem {
   id: string;
   label: string;
@@ -420,6 +488,19 @@ export function Tab({
   const [internal, setInternal] = useState(defaultActiveId ?? items[0]?.id ?? '');
   const current = controlled ?? internal;
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const activeIdx = Math.max(
+    0,
+    items.findIndex((i) => i.id === current)
+  );
+  const { direction, stepKey } = useNavigationDirection(activeIdx);
+  const indicator = useSlidingIndicator(listRef, current, '.swk-tab.is-active', [
+    position,
+    align,
+    variant,
+    items.length,
+  ]);
 
   const select = (id: string) => {
     if (controlled === undefined) setInternal(id);
@@ -456,16 +537,31 @@ export function Tab({
         'swk-tab-wrap',
         `swk-tab-wrap--${position}`,
         `swk-tab-wrap--${variant}`,
+        indicator.ready && variant === 'underline' && 'has-sliding-indicator',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <div
+        ref={listRef}
         className={['swk-tab-list', `swk-tab-list--align-${align}`].join(' ')}
         role="tablist"
         aria-orientation={position === 'left' || position === 'right' ? 'vertical' : 'horizontal'}
       >
+        {variant === 'underline' && (
+          <span
+            className={[
+              'swk-tab-indicator',
+              `swk-tab-indicator--${position}`,
+              indicator.animated && 'is-animated',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={indicator.style}
+            aria-hidden="true"
+          />
+        )}
         {items.map((item, idx) => (
           <button
             key={item.id}
@@ -488,14 +584,24 @@ export function Tab({
       </div>
       {activeItem?.content && (
         <div className="swk-tab-panel" role="tabpanel">
-          {activeItem.content}
+          <div
+            key={`${current}-${stepKey}`}
+            className={[
+              'swk-tab-panel__inner',
+              direction !== 'none' && `swk-tab-panel__inner--${direction}`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {activeItem.content}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// 6. Switcher (supports Subnav / Pill / Tab / Button triggers)
+// 6. Switcher (Directional M3E stage transition)
 export interface SwitcherPanel {
   id: string;
   label: string;
@@ -520,6 +626,11 @@ export function Switcher({
 }: SwitcherProps) {
   const [internal, setInternal] = useState(panels[0]?.id ?? '');
   const current = controlled ?? internal;
+  const activeIdx = Math.max(
+    0,
+    panels.findIndex((p) => p.id === current)
+  );
+  const { direction, stepKey } = useNavigationDirection(activeIdx);
 
   const select = (id: string) => {
     if (controlled === undefined) setInternal(id);
@@ -544,7 +655,19 @@ export function Switcher({
           onSelect={select}
         />
       )}
-      <div className="swk-switcher__stage">{activePanel?.content}</div>
+      <div className="swk-switcher__stage">
+        <div
+          key={`${current}-${stepKey}`}
+          className={[
+            'swk-switcher__stage-inner',
+            direction !== 'none' && `swk-switcher__stage-inner--${direction}`,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {activePanel?.content}
+        </div>
+      </div>
     </div>
   );
 }
@@ -597,7 +720,7 @@ export function Pagination({
           disabled={current <= 1}
           onClick={() => onChange(current - 1)}
         >
-          <Icon name="chevron_left" size={16} />
+          <Icon name="chevron_left" size={16} className="swk-pagination__arrow" />
           <span>Previous</span>
         </button>
         <span className="swk-pagination__meta">
@@ -610,7 +733,7 @@ export function Pagination({
           onClick={() => onChange(current + 1)}
         >
           <span>Next</span>
-          <Icon name="chevron_right" size={16} />
+          <Icon name="chevron_right" size={16} className="swk-pagination__arrow" />
         </button>
       </nav>
     );
@@ -638,7 +761,7 @@ export function Pagination({
           aria-label="Previous page"
           onClick={() => onChange(current - 1)}
         >
-          <Icon name="chevron_left" size={16} />
+          <Icon name="chevron_left" size={16} className="swk-pagination__arrow" />
         </button>
         {pages.map((p, idx) =>
           p === 'ellipsis' ? (
@@ -666,7 +789,7 @@ export function Pagination({
           aria-label="Next page"
           onClick={() => onChange(current + 1)}
         >
-          <Icon name="chevron_right" size={16} />
+          <Icon name="chevron_right" size={16} className="swk-pagination__arrow" />
         </button>
       </nav>
     </div>
@@ -779,7 +902,7 @@ export function Iconnav({
             .join(' ')}
           onClick={() => onSelect(item.id)}
         >
-          <Icon name={item.icon} size={iconSize} />
+          <Icon name={item.icon} size={iconSize} className="swk-iconnav__icon" />
           {item.badge !== undefined && <span className="swk-iconnav__badge">{item.badge}</span>}
         </button>
       ))}
@@ -879,7 +1002,11 @@ export function Slidenav({
         .join(' ')}
       onClick={onClick}
     >
-      <Icon name={direction === 'prev' ? 'chevron_left' : 'chevron_right'} size={iconPx} />
+      <Icon
+        name={direction === 'prev' ? 'chevron_left' : 'chevron_right'}
+        size={iconPx}
+        className="swk-slidenav__icon"
+      />
     </button>
   );
 }
@@ -910,7 +1037,62 @@ export function SlidenavContainer({
   );
 }
 
-// 12. Dropnav (Full UIkit Parity: hover / click / click, hover + aim-aware delayHide + Dropbar + Stretch + Align + Subnav/Tab styles + Keyboard + ARIA)
+// Internal Dropnav Panel wrapper with M3E enter/exit presence + centering anchor
+function DropnavFloatingPanel({
+  open,
+  panelId,
+  align,
+  stretch,
+  wide,
+  onMouseEnter,
+  onKeyDown,
+  children,
+}: {
+  open: boolean;
+  panelId: string;
+  align: 'left' | 'center' | 'right';
+  stretch: boolean;
+  wide: boolean;
+  onMouseEnter: () => void;
+  onKeyDown: (e: ReactKeyboardEvent<HTMLDivElement>) => void;
+  children: ReactNode;
+}) {
+  const presence = usePresence(open, 'fast');
+  if (!presence.mounted) return null;
+
+  return (
+    <div
+      className={[
+        'swk-dropnav__panel-anchor',
+        `swk-dropnav__panel-anchor--align-${align}`,
+        stretch && 'swk-dropnav__panel-anchor--stretch',
+        presence.isExiting && 'swk-is-exiting',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      onMouseEnter={presence.isExiting ? undefined : onMouseEnter}
+    >
+      <div
+        id={panelId}
+        role="menu"
+        className={[
+          'swk-dropnav__panel',
+          `swk-dropnav__panel--origin-${align}`,
+          stretch && 'swk-dropnav__panel--stretch',
+          wide && 'swk-dropnav__panel--wide',
+          presence.isExiting && 'swk-is-exiting',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        onKeyDown={onKeyDown}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// 12. Dropnav (Full UIkit Parity + M3E Enter/Exit Presence + Centered Spatial Spring + Staggered Items)
 export interface DropnavItem {
   id: string;
   label?: string;
@@ -928,9 +1110,7 @@ export interface DropnavMenu {
   icon?: SwkIconName;
   active?: boolean;
   disabled?: boolean;
-  /** Single-column dropdown items. Leave omitted for a plain top-level nav button without dropdown. */
   items?: DropnavItem[];
-  /** Multi-column dropdown grid (UIkit uk-drop-grid pattern). */
   columns?: { title?: string; items: DropnavItem[] }[];
 }
 
@@ -974,6 +1154,7 @@ export function Dropnav({
   const panelItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const showTimerRef = useRef<number | null>(null);
   const hideTimerRef = useRef<number | null>(null);
+  const lastDropbarMenuRef = useRef<DropnavMenu | undefined>(undefined);
 
   const allowHover = mode.includes('hover');
   const allowClick = mode.includes('click');
@@ -991,7 +1172,6 @@ export function Dropnav({
 
   useEffect(() => () => clearTimers(), []);
 
-  // Close on outside click or Escape key
   useEffect(() => {
     if (!openMenu) return;
     const onDocDown = (e: MouseEvent) => {
@@ -1027,7 +1207,6 @@ export function Dropnav({
       window.clearTimeout(hideTimerRef.current);
       hideTimerRef.current = null;
     }
-    // Switching directly between dropdown items in hover mode happens immediately (UIkit aim-aware rule)
     const delay = openMenu && openMenu !== menuId ? 0 : delayShow;
     if (showTimerRef.current !== null) window.clearTimeout(showTimerRef.current);
     if (delay <= 0) {
@@ -1071,11 +1250,9 @@ export function Dropnav({
     if (!allowClick) return;
 
     if (openMenu === menu.id && pinnedByClick) {
-      // Clicking an already click-opened menu closes it
       setOpenMenu(null);
       setPinnedByClick(false);
     } else {
-      // Clicking pins the menu open so moving cursor away will NEVER close it!
       setOpenMenu(menu.id);
       setPinnedByClick(true);
     }
@@ -1118,6 +1295,11 @@ export function Dropnav({
   };
 
   const activeDropbarMenu = dropbar ? menus.find((m) => m.id === openMenu) : undefined;
+  if (activeDropbarMenu) {
+    lastDropbarMenuRef.current = activeDropbarMenu;
+  }
+  const dropbarPresence = usePresence(Boolean(activeDropbarMenu), 'fast');
+  const shownDropbarMenu = activeDropbarMenu ?? lastDropbarMenuRef.current;
 
   const renderMenuItems = (menu: DropnavMenu) => {
     panelItemRefs.current = [];
@@ -1147,6 +1329,7 @@ export function Dropnav({
               type="button"
               role="menuitem"
               disabled={item.disabled}
+              style={getStaggerStyle(myRefIdx)}
               className={[
                 'swk-dropnav__item',
                 isItemActive && 'is-active',
@@ -1260,44 +1443,41 @@ export function Dropnav({
                 )}
               </button>
 
-              {!dropbar && hasSub && isOpen && (
-                <div
-                  id={panelId}
-                  role="menu"
-                  className={[
-                    'swk-dropnav__panel',
-                    `swk-dropnav__panel--align-${align}`,
-                    stretch && 'swk-dropnav__panel--stretch',
-                    menu.columns && menu.columns.length > 1 && 'swk-dropnav__panel--wide',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+              {!dropbar && hasSub && (
+                <DropnavFloatingPanel
+                  open={isOpen}
+                  panelId={panelId}
+                  align={align}
+                  stretch={stretch}
+                  wide={Boolean(menu.columns && menu.columns.length > 1)}
                   onMouseEnter={cancelHoverHide}
                   onKeyDown={handlePanelKeyDown}
                 >
                   {renderMenuItems(menu)}
-                </div>
+                </DropnavFloatingPanel>
               )}
             </div>
           );
         })}
       </div>
 
-      {dropbar && activeDropbarMenu && (
+      {dropbar && dropbarPresence.mounted && shownDropbarMenu && (
         <div
-          id={`${baseId}-panel-${activeDropbarMenu.id}`}
+          id={`${baseId}-panel-${shownDropbarMenu.id}`}
           role="menu"
-          className="swk-dropnav__dropbar"
-          onMouseEnter={cancelHoverHide}
+          className={['swk-dropnav__dropbar', dropbarPresence.isExiting && 'swk-is-exiting']
+            .filter(Boolean)
+            .join(' ')}
+          onMouseEnter={dropbarPresence.isExiting ? undefined : cancelHoverHide}
           onKeyDown={handlePanelKeyDown}
         >
           <div className="swk-dropnav__dropbar-head">
-            <span>{activeDropbarMenu.label}</span>
+            <span>{shownDropbarMenu.label}</span>
             <span className="swk-dropnav__dropbar-mode">
               {pinnedByClick ? 'CLICK LOCKED · ESC TO CLOSE' : 'HOVER DROPBAR'}
             </span>
           </div>
-          {renderMenuItems(activeDropbarMenu)}
+          {renderMenuItems(shownDropbarMenu)}
         </div>
       )}
     </nav>

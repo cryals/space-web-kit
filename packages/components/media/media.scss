@@ -30,6 +30,13 @@
     width: 100%;
     height: 100%;
     display: block;
+    transition: transform var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover img {
+      transform: scale(1.03);
+    }
   }
 }
 
@@ -95,7 +102,11 @@
   background-color: rgba(12, 14, 20, 0.56);
 }
 
-// Marker
+// Marker (Smooth 45deg M3E spring rotation of `+` -> `×` + outer halo)
+.swk-marker__icon {
+  transition: transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve);
+}
+
 .swk-marker {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -113,18 +124,28 @@
   transition:
     transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
     background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
-    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    box-shadow var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &:hover {
     background-color: var(--swk-primary-hover);
-    transform: translate(-50%, -50%) scale(1.16);
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  &:active {
+    transform: translate(-50%, -50%) scale(0.92);
   }
 
   &.is-active {
     background-color: var(--swk-highlight);
     border-color: var(--swk-highlight-border);
     color: #14161e;
-    transform: translate(-50%, -50%) scale(1.12);
+    transform: translate(-50%, -50%) scale(1.14);
+    box-shadow: 0 0 0 4px var(--swk-focus-halo);
+
+    .swk-marker__icon {
+      transform: rotate(45deg);
+    }
   }
 
   &:focus-visible {
@@ -132,7 +153,7 @@
   }
 }
 
-// Video
+// Video (M3E controls, live status pulse & scrub knob feedback)
 .swk-video {
   width: 100%;
   border: 1px solid var(--swk-border-default);
@@ -194,6 +215,10 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
+  transition:
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &.is-live {
     border-color: var(--swk-danger-border);
@@ -202,6 +227,7 @@
 
     .swk-video__status-dot {
       background-color: var(--swk-danger-border);
+      animation: swk-m3-live-pulse 1.4s var(--swk-motion-effects-slow-curve) infinite;
     }
   }
 
@@ -231,6 +257,9 @@
 
 .swk-video__center-icon {
   color: var(--swk-border-strong);
+  animation:
+    swk-m3-pop-in var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve) both,
+    swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
 }
 
 .swk-video__mode-tag {
@@ -265,6 +294,11 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 
   &--compact {
     padding: 0 7px;
@@ -275,6 +309,11 @@
   &:hover {
     border-color: var(--swk-border-strong);
     background-color: var(--swk-default-hover);
+  }
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
   }
 
   &:focus-visible {
@@ -290,6 +329,11 @@
   border: 1px solid var(--swk-border-default);
   cursor: pointer;
   touch-action: none;
+
+  &:hover .swk-video__track-knob {
+    transform: translate(-50%, -50%) scaleY(1.18) scaleX(1.12);
+    border-color: var(--swk-focus-border);
+  }
 
   &:focus-visible {
     @include sbox.swk-focus-ring;
@@ -311,6 +355,9 @@
   background-color: var(--swk-text-primary);
   border: 1px solid var(--swk-primary-border);
   pointer-events: none;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
 }
 
 .swk-video__tc {
@@ -321,7 +368,7 @@
   text-align: right;
 }
 
-// Slider
+// Slider (Directional M3E spatial carousel)
 .swk-slider {
   display: flex;
   flex-direction: column;
@@ -338,12 +385,25 @@
 .swk-slider__viewport {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
 .swk-slider__track {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+
+  &--forward {
+    animation:
+      swk-m3-panel-forward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
+
+  &--backward {
+    animation:
+      swk-m3-panel-backward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
@@ -358,6 +418,16 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--swk-border-strong);
+      transform: translateY(var(--swk-motion-hover-lift, -1px));
+    }
+  }
 
   strong { font-size: 13px; }
   span { font-size: 12px; color: var(--swk-text-muted); }
@@ -372,7 +442,7 @@
   justify-content: center;
 }
 
-// Slideshow
+// Slideshow (Directional M3E spatial slide + tone crossfade)
 .swk-slideshow {
   display: flex;
   flex-direction: column;
@@ -389,6 +459,10 @@
   padding: 16px;
   border: 1px solid var(--swk-border-default);
   border-radius: 2px;
+  overflow: hidden;
+  transition:
+    background-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
+    border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 
   &--primary { background-color: var(--swk-primary-tint); border-color: var(--swk-primary-border); }
   &--secondary { background-color: var(--swk-secondary-tint); border-color: var(--swk-secondary-border); }
@@ -404,6 +478,18 @@
   align-items: center;
   gap: 6px;
 
+  &--forward {
+    animation:
+      swk-m3-panel-forward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
+
+  &--backward {
+    animation:
+      swk-m3-panel-backward-in var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve) both,
+      swk-m3-fade-in var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve) both;
+  }
+
   h4 { margin: 0; font-size: 16px; }
   p { margin: 0; font-size: 13px; color: var(--swk-text-secondary); }
 }
@@ -414,7 +500,6 @@
 }
 
 // Animations — Material Design 3 Expressive Motion Physics
-// Spatial presets combine M3 Expressive spatial spring (overshoot) on transform + critically damped effects curve on opacity!
 @keyframes swk-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes swk-spring-pop { from { transform: scale(0.76) translateY(8px); } to { transform: scale(1) translateY(0); } }
 @keyframes swk-scale-up { from { transform: scale(0.86); } to { transform: scale(1); } }
@@ -449,10 +534,7 @@
     --_anim-ef-curve: var(--swk-motion-effects-slow-curve);
   }
 
-  // Effects-only (zero overshoot!)
   &--fade { animation: swk-fade var(--_anim-ef-dur) var(--_anim-ef-curve); }
-
-  // Spatial Expressive springs (overshoot on transform + critically damped fade!)
   &--spring-pop { animation: swk-spring-pop var(--_anim-sp-dur) var(--_anim-sp-curve), swk-fade var(--_anim-ef-dur) var(--_anim-ef-curve); }
   &--scale-up { animation: swk-scale-up var(--_anim-sp-dur) var(--_anim-sp-curve), swk-fade var(--_anim-ef-dur) var(--_anim-ef-curve); }
   &--scale-down { animation: swk-scale-down var(--_anim-sp-dur) var(--_anim-sp-curve), swk-fade var(--_anim-ef-dur) var(--_anim-ef-curve); }
@@ -518,6 +600,17 @@
   color: var(--swk-text-secondary);
   font-size: 12px;
   cursor: pointer;
+  transition:
+    transform var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    border-radius var(--swk-motion-spatial-fast-duration) var(--swk-motion-spatial-fast-curve),
+    background-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    border-color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve),
+    color var(--swk-motion-effects-fast-duration) var(--swk-motion-effects-fast-curve);
+
+  &:active {
+    border-radius: var(--swk-motion-morph-radius-press, 6px);
+    transform: scale(var(--swk-motion-press-scale, 0.945));
+  }
 
   &.is-active {
     background-color: var(--swk-primary);
@@ -544,12 +637,15 @@
   border: 1px solid var(--swk-border-subtle);
   background-color: var(--swk-bg-inset);
   opacity: 0.5;
+  transform: translateY(var(--swk-motion-travel-xs, 4px));
   transition:
+    transform var(--swk-motion-spatial-default-duration) var(--swk-motion-spatial-default-curve),
     opacity var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve),
     border-color var(--swk-motion-effects-default-duration) var(--swk-motion-effects-default-curve);
 
   &.is-visible {
     opacity: 1;
+    transform: translateY(0);
     border-color: var(--swk-primary-border);
   }
 

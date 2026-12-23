@@ -224,10 +224,14 @@
     color: var(--swk-text-on-accent);
   }
 
-  &--hover:hover {
-    --_sf-border: var(--swk-border-strong);
-    transform: translateY(-2px);
-    box-shadow: var(--swk-shadow-md);
+  &--hover {
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        --_sf-border: var(--swk-border-strong);
+        transform: translateY(var(--swk-motion-card-lift, -3px));
+        box-shadow: var(--swk-shadow-md);
+      }
+    }
   }
 
   &--shape-chamfer {

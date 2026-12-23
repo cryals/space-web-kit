@@ -1,14 +1,49 @@
 // SPACE-WEB-KIT — Layer A: Material Design 3 Expressive Motion Physics System
-// Official M3 Expressive & Standard spring tokens + Web cubic-bezier conversions.
+// Official M3 Expressive & Standard spring tokens + Web & S&box cubic-bezier conversions.
 // Spec reference: https://m3.material.io/styles/motion/overview/specs
 //
-// Core M3 Expressive rule:
-// - Spatial springs (damping 0.6–0.8, overshoot allowed): position, scale, size, rotation, corners.
+// Core M3 Expressive rule (1:1 Web & S&box Razor Panels parity):
+// - Spatial springs (damping 0.6–0.8, overshoot allowed): position, scale, size, rotation, flex-grow, corners.
 // - Effects springs (damping 1.0, ZERO overshoot): opacity, color, background-color, border-color, shadow.
+// - Asymmetric exits: faster than enter (130–240ms) with critical damping (ζ = 1.0, zero overshoot).
 
-export type SwkMotionScheme = 'expressive' | 'standard';
+export type SwkMotionScheme = 'expressive' | 'standard' | 'reduced' | 'off';
 export type SwkMotionKind = 'spatial' | 'effects';
 export type SwkMotionSpeed = 'fast' | 'default' | 'slow';
+
+export interface SwkMotionSchemeMeta {
+  id: SwkMotionScheme;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export const SWK_MOTION_SCHEMES: readonly SwkMotionSchemeMeta[] = [
+  {
+    id: 'expressive',
+    label: 'M3 Expressive',
+    shortLabel: 'Expressive',
+    description: 'Полноценная пружинная физика M3E (ζ = 0.6–0.8), морфинг углов/фасок, связанная реакция групп и каскады пунктов.',
+  },
+  {
+    id: 'standard',
+    label: 'M3 Standard',
+    shortLabel: 'Standard',
+    description: 'Сдержанная физика M3 Standard (ζ = 0.9) с минимальным overshoot и короткими переходами.',
+  },
+  {
+    id: 'reduced',
+    label: 'Reduced Motion',
+    shortLabel: 'Reduced',
+    description: 'Без перемещения, overshoot, масштаба и каскадов - только мягкие fade и переходы цвета (ζ = 1.0).',
+  },
+  {
+    id: 'off',
+    label: 'Off',
+    shortLabel: 'Off',
+    description: 'Мгновенное переключение состояний (0ms) без переходов и задержек размонтирования.',
+  },
+] as const;
 
 export interface SwkMotionTokenSpec {
   id: `${SwkMotionKind}-${SwkMotionSpeed}`;
@@ -36,7 +71,7 @@ export const SWK_MOTION_EXPRESSIVE: readonly SwkMotionTokenSpec[] = [
     durationMs: 350,
     cssCurveVar: '--swk-motion-spatial-fast-curve',
     cssDurationVar: '--swk-motion-spatial-fast-duration',
-    usage: 'Кнопки, чекбоксы, радио, переключатели, иконки, тултипы, быстрые микро-реакции.',
+    usage: 'Кнопки, морфинг фасок/углов, ButtonGroup, чекбоксы, радио, иконки, стрелки, тултипы.',
   },
   {
     id: 'spatial-default',
@@ -49,7 +84,7 @@ export const SWK_MOTION_EXPRESSIVE: readonly SwkMotionTokenSpec[] = [
     durationMs: 500,
     cssCurveVar: '--swk-motion-spatial-default-curve',
     cssDurationVar: '--swk-motion-spatial-default-duration',
-    usage: 'Dropdown, Dropnav, Dropbar, Modal, Accordion, тосты Notification, шкалы Progress.',
+    usage: 'Dropdown, Dropnav, Dropbar, Select, Modal, Accordion, индикатор Tab, Notification, Progress.',
   },
   {
     id: 'spatial-slow',
@@ -62,7 +97,7 @@ export const SWK_MOTION_EXPRESSIVE: readonly SwkMotionTokenSpec[] = [
     durationMs: 650,
     cssCurveVar: '--swk-motion-spatial-slow-curve',
     cssDurationVar: '--swk-motion-spatial-slow-duration',
-    usage: 'Крупные переходы: Off-canvas панели, Lightbox, полноэкранные модалки и слайдшоу.',
+    usage: 'Крупные переходы: Off-canvas панели, Lightbox, полноэкранные модалки, Slider и Slideshow.',
   },
   {
     id: 'effects-fast',
@@ -130,7 +165,7 @@ export const SWK_MOTION_STANDARD: readonly SwkMotionTokenSpec[] = [
     durationMs: 500,
     cssCurveVar: '--swk-motion-spatial-default-curve',
     cssDurationVar: '--swk-motion-spatial-default-duration',
-    usage: 'Сдержанная пружина для меню, модалок и раскрывающихся блоков.',
+    usage: 'Сдержанная пружина для меню, модалок, вкладок и раскрывающихся блоков.',
   },
   {
     id: 'spatial-slow',
@@ -186,8 +221,120 @@ export const SWK_MOTION_STANDARD: readonly SwkMotionTokenSpec[] = [
   },
 ] as const;
 
+export const SWK_MOTION_REDUCED: readonly SwkMotionTokenSpec[] = [
+  {
+    id: 'spatial-fast',
+    label: 'Reduced Fast (Fade Only)',
+    kind: 'spatial',
+    speed: 'fast',
+    damping: 1,
+    stiffness: 3800,
+    curve: 'cubic-bezier(0.31, 0.94, 0.34, 1.00)',
+    durationMs: 140,
+    cssCurveVar: '--swk-motion-spatial-fast-curve',
+    cssDurationVar: '--swk-motion-spatial-fast-duration',
+    usage: 'Без пространственного смещения, масштаба и overshoot - только плавный отклик.',
+  },
+  {
+    id: 'spatial-default',
+    label: 'Reduced Default (Fade Only)',
+    kind: 'spatial',
+    speed: 'default',
+    damping: 1,
+    stiffness: 1600,
+    curve: 'cubic-bezier(0.34, 0.80, 0.34, 1.00)',
+    durationMs: 160,
+    cssCurveVar: '--swk-motion-spatial-default-curve',
+    cssDurationVar: '--swk-motion-spatial-default-duration',
+    usage: 'Мягкий fade для меню, модалок и вкладок без смещения и каскада.',
+  },
+  {
+    id: 'spatial-slow',
+    label: 'Reduced Slow (Fade Only)',
+    kind: 'spatial',
+    speed: 'slow',
+    damping: 1,
+    stiffness: 800,
+    curve: 'cubic-bezier(0.34, 0.88, 0.34, 1.00)',
+    durationMs: 200,
+    cssCurveVar: '--swk-motion-spatial-slow-curve',
+    cssDurationVar: '--swk-motion-spatial-slow-duration',
+    usage: 'Спокойный fade крупных панелей без движения по экрану.',
+  },
+  {
+    id: 'effects-fast',
+    label: 'Reduced Fast Effects',
+    kind: 'effects',
+    speed: 'fast',
+    damping: 1,
+    stiffness: 3800,
+    curve: 'cubic-bezier(0.31, 0.94, 0.34, 1.00)',
+    durationMs: 120,
+    cssCurveVar: '--swk-motion-effects-fast-curve',
+    cssDurationVar: '--swk-motion-effects-fast-duration',
+    usage: 'Короткий переход цвета, границы и прозрачности (ζ = 1).',
+  },
+  {
+    id: 'effects-default',
+    label: 'Reduced Default Effects',
+    kind: 'effects',
+    speed: 'default',
+    damping: 1,
+    stiffness: 1600,
+    curve: 'cubic-bezier(0.34, 0.80, 0.34, 1.00)',
+    durationMs: 150,
+    cssCurveVar: '--swk-motion-effects-default-curve',
+    cssDurationVar: '--swk-motion-effects-default-duration',
+    usage: 'Спокойный fade поверхностей и оверлеев (ζ = 1).',
+  },
+  {
+    id: 'effects-slow',
+    label: 'Reduced Slow Effects',
+    kind: 'effects',
+    speed: 'slow',
+    damping: 1,
+    stiffness: 800,
+    curve: 'cubic-bezier(0.34, 0.88, 0.34, 1.00)',
+    durationMs: 180,
+    cssCurveVar: '--swk-motion-effects-slow-curve',
+    cssDurationVar: '--swk-motion-effects-slow-duration',
+    usage: 'Спокойный fade backdrop-слоёв (ζ = 1).',
+  },
+] as const;
+
+export const SWK_MOTION_OFF: readonly SwkMotionTokenSpec[] = SWK_MOTION_REDUCED.map((tok) => ({
+  ...tok,
+  label: tok.label.replace('Reduced', 'Off').replace(' (Fade Only)', ''),
+  durationMs: 0,
+  usage: 'Анимации отключены (0ms, мгновенное переключение состояния).',
+}));
+
+export const SWK_MOTION_EXIT_DURATION_MS: Record<SwkMotionSpeed, number> = {
+  fast: 130,
+  default: 180,
+  slow: 240,
+};
+
 export function getMotionTokens(scheme: SwkMotionScheme): readonly SwkMotionTokenSpec[] {
-  return scheme === 'standard' ? SWK_MOTION_STANDARD : SWK_MOTION_EXPRESSIVE;
+  switch (scheme) {
+    case 'standard':
+      return SWK_MOTION_STANDARD;
+    case 'reduced':
+      return SWK_MOTION_REDUCED;
+    case 'off':
+      return SWK_MOTION_OFF;
+    case 'expressive':
+    default:
+      return SWK_MOTION_EXPRESSIVE;
+  }
+}
+
+export function getMotionExitMs(speed: SwkMotionSpeed, scheme: SwkMotionScheme = 'expressive'): number {
+  if (scheme === 'off') return 0;
+  if (scheme === 'reduced') {
+    return speed === 'fast' ? 100 : speed === 'slow' ? 140 : 120;
+  }
+  return SWK_MOTION_EXIT_DURATION_MS[speed];
 }
 
 /**
@@ -203,7 +350,12 @@ export function evaluateM3Spring(dampingRatio: number, stiffness: number, timeSe
     // Underdamped (M3 Expressive spatial springs -> energetic overshoot)
     const omegaD = omega0 * Math.sqrt(1 - zeta * zeta);
     const decay = Math.exp(-zeta * omega0 * timeSeconds);
-    return 1 - decay * (Math.cos(omegaD * timeSeconds) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(omegaD * timeSeconds));
+    return (
+      1 -
+      decay *
+        (Math.cos(omegaD * timeSeconds) +
+          (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(omegaD * timeSeconds))
+    );
   }
   if (Math.abs(zeta - 1) < 1e-4) {
     // Critically damped (M3 Effects springs -> fastest settle, zero overshoot)
@@ -216,4 +368,55 @@ export function evaluateM3Spring(dampingRatio: number, stiffness: number, timeSe
   const c2 = r1 / (r1 - r2);
   const c1 = 1 - c2;
   return 1 - (c1 * Math.exp(r1 * timeSeconds) + c2 * Math.exp(r2 * timeSeconds));
+}
+
+export interface SwkSpringState {
+  value: number;
+  velocity: number;
+}
+
+/**
+ * Velocity-preserving incremental M3 spring step (exact semi-implicit / analytical port of
+ * UiMotionSpring for interruptible interactive values in both Web and S&box C# Panel.Tick()).
+ */
+export function advanceM3Spring(
+  state: SwkSpringState,
+  target: number,
+  deltaSeconds: number,
+  dampingRatio = 0.6,
+  stiffness = 800
+): SwkSpringState {
+  if (!Number.isFinite(target) || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+    return state;
+  }
+  const dt = Math.min(deltaSeconds, 0.05);
+  const zeta = Math.max(0.05, Math.min(1, dampingRatio));
+  const omega0 = Math.sqrt(Math.max(1, stiffness));
+  const x0 = state.value - target;
+  const v0 = state.velocity;
+
+  let nextX: number;
+  let nextV: number;
+
+  if (zeta < 1 - 1e-4) {
+    const omegaD = omega0 * Math.sqrt(1 - zeta * zeta);
+    const decay = Math.exp(-zeta * omega0 * dt);
+    const cos = Math.cos(omegaD * dt);
+    const sin = Math.sin(omegaD * dt);
+    const c2 = (v0 + zeta * omega0 * x0) / omegaD;
+    nextX = decay * (x0 * cos + c2 * sin);
+    nextV =
+      decay *
+      ((-zeta * omega0 * x0 + omegaD * c2) * cos + (-zeta * omega0 * c2 - omegaD * x0) * sin);
+  } else {
+    const decay = Math.exp(-omega0 * dt);
+    const c2 = v0 + omega0 * x0;
+    nextX = decay * (x0 + c2 * dt);
+    nextV = decay * (c2 - omega0 * (x0 + c2 * dt));
+  }
+
+  if (Math.abs(nextX) < 1e-4 && Math.abs(nextV) < 1e-3) {
+    return { value: target, velocity: 0 };
+  }
+  return { value: target + nextX, velocity: nextV };
 }
